@@ -1,5 +1,6 @@
 import os
 import sys
+import pytest
 
 from paths import BACKEND_DIR, TESTS_DIR
 
@@ -13,6 +14,12 @@ if str(BACKEND_DIR) not in sys.path:
 
 # Desactiva login obligatorio en la suite de pytest (salvo tests que lo activen).
 os.environ.setdefault("PREDICTEDU_AUTH", "0")
+
+
+@pytest.fixture(autouse=True)
+def isolate_every_test(isolated_db):
+    """También las pruebas heredadas usan una base temporal; no dejan alumnos ficticios."""
+    return isolated_db
 
 
 def pytest_configure(config):

@@ -15,6 +15,7 @@ import {
   IconWrench,
 } from "./icons";
 import IndicadoresPanel, { MESES_LABELS } from "./IndicadoresPanel";
+import SiagiePanel from './SiagiePanel';
 
 function AdminTab({ label, icon: Icon, active, onClick }) {
   return (
@@ -234,7 +235,7 @@ export default function AdminApp({ user, onLogout }) {
   };
 
   const handleUploadButtonClick = () => {
-    fileInputRef.current?.click();
+    setActiveTab('deteccion');
   };
 
   const handleFileUpload = async (event) => {
@@ -362,7 +363,9 @@ export default function AdminApp({ user, onLogout }) {
             active={activeTab === "mantenimiento"}
             onClick={() => setActiveTab("mantenimiento")}
           />
+          <AdminTab label="Detección SIAGIE" icon={IconChart} active={activeTab === 'deteccion'} onClick={() => setActiveTab('deteccion')} />
         </nav>
+        {activeTab === 'deteccion' && <SiagiePanel />}
 
         {loading ? (
           <p className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 text-sm text-zinc-400">

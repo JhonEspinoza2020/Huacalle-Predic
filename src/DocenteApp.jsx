@@ -7,6 +7,7 @@ import {
 import { downloadBlob } from "./downloadFile";
 import { IconLogout, IconUpload } from "./icons";
 import IndicadoresPanel, { MESES_LABELS } from "./IndicadoresPanel";
+import SiagiePanel from './SiagiePanel';
 import {
   sanitizeDniInput,
   validateAsistencias,
@@ -1665,7 +1666,7 @@ export default function DocenteApp({ user, onLogout }) {
   };
 
   const handleUploadButtonClick = () => {
-    fileInputRef.current?.click();
+    setActiveTab('deteccion');
   };
 
   const handleFileUpload = async (event) => {
@@ -1782,7 +1783,9 @@ export default function DocenteApp({ user, onLogout }) {
             active={activeTab === "indicadores"}
             onClick={() => setActiveTab("indicadores")}
           />
+          <Tab label="Detección SIAGIE" active={activeTab === 'deteccion'} onClick={() => setActiveTab('deteccion')} />
         </nav>
+        {activeTab === 'deteccion' && <SiagiePanel />}
 
         {error && (
           <p className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
@@ -3715,7 +3718,7 @@ function ResultPanel({ result, riskLevel, riskStyles, motivationalMessage, onCle
           </p>
           <p className="mt-1 text-sm text-zinc-400">{result.prediction}</p>
           <p className="mt-2 text-sm text-zinc-200">
-            Confianza del modelo:{" "}
+            {result.metodo === 'indicadores_pedagogicos' ? 'Seguimiento pedagógico. ML deshabilitado. ' : 'Confianza del modelo: '}
             {typeof result.confidence === "number"
               ? `${(result.confidence * 100).toFixed(1)}%`
               : "No disponible"}

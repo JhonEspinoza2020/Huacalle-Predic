@@ -3,16 +3,30 @@
 from __future__ import annotations
 
 import os
+import secrets
+from pathlib import Path
 from typing import Any
 
 from flask import Request
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
 TOKEN_MAX_AGE_SECONDS = 60 * 60 * 12  # 12 horas
-SECRET_KEY = os.environ.get(
-    "PREDICTEDU_SECRET_KEY",
-    "predictedu-huacalle-local-dev-change-in-production",
-)
+def _local_secret():
+    explicit = os.environ.get('PREDICTEDU_SECRET_KEY')
+    if explicit:
+        return explicit
+    target = Path(__file__).resolve().parent / 'private' / 'session.key'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with target.open('x', encoding='utf-8') as stream:
+            stream.write(secrets.token_urlsafe(48))
+        target.chmod(0o600)
+    except FileExistsError:
+        pass
+    return target.read_text(encoding='utf-8').strip()
+
+
+SECRET_KEY = _local_secret()
 
 
 def _serializer() -> URLSafeTimedSerializer:

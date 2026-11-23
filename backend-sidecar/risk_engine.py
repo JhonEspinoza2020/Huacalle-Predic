@@ -4,6 +4,47 @@ from __future__ import annotations
 
 GRADE_TO_SCORE = {"C": 1, "B": 2, "A": 3, "AD": 4}
 
+# Umbrales de seguimiento configurables, sin interpretación probabilística.
+FOLLOWUP_RULES = {"numerica_insuficiente": 11, "asistencia_alerta": 80,
+                  "areas_prioridad": 2, "descenso_numerico": 3}
+
+
+def evaluar_seguimiento(registro, anteriores=(), reglas=None):
+    rules = {**FOLLOWUP_RULES, **(reglas or {})}
+    def low(n):
+        return n and (n['valor'] == 'C' if n['escala'] == 'literal'
+                      else n['valor'] < rules['numerica_insuficiente'])
+    notas = registro.get('notas', {})
+    areas = [a for a, n in notas.items() if low(n)]
+    factors = [f'Dificultad observada en {a}.' for a in areas]
+    # Solo periodos anteriores del mismo año, nunca evaluación final futura.
+    previous = [r for r in anteriores if r['year'] == registro['year'] and
+                r['period'] != 'FINAL' and
+                (registro['period'] == 'FINAL' or int(r['period']) < int(registro['period']))]
+    if previous:
+        last = previous[-1]
+        persistent = [a for a in areas if low(last.get('notas', {}).get(a))]
+        if persistent:
+            factors.append('Dificultades persistentes entre periodos: ' + ', '.join(persistent) + '.')
+        for area, n in notas.items():
+            old = last.get('notas', {}).get(area)
+            if not n or not old or n['escala'] != old['escala']:
+                continue
+            delta = ((GRADE_TO_SCORE[old['valor']] - GRADE_TO_SCORE[n['valor']]) if n['escala'] == 'literal'
+                     else old['valor'] - n['valor'])
+            if delta >= (1 if n['escala'] == 'literal' else rules['descenso_numerico']):
+                factors.append(f'Descenso de rendimiento en {area}.')
+    attendance = registro.get('asistencia')
+    if attendance is not None and attendance < rules['asistencia_alerta']:
+        factors.append('Asistencia registrada por debajo del umbral de seguimiento.')
+    incomplete = any(not notas.get(a) for a in ('matematica', 'comunicacion'))
+    level = ('prioritaria' if len(areas) >= rules['areas_prioridad'] or len(factors) >= 3 else
+             'seguimiento' if factors else 'incompleto' if incomplete else 'sin_alerta')
+    return {'nivel_atencion': level, 'indicadores': factors, 'estado_evaluacion': 'incompleto' if incomplete else 'evaluable',
+            'metodo': 'indicadores_pedagogicos', 'probabilidad_ml': None,
+            'recomendaciones': ['Revisar evidencias con el docente y acordar seguimiento con la familia.'] if factors else
+                               ['Completar las notas faltantes.'] if incomplete else ['Continuar seguimiento habitual.']}
+
 
 def nota_a_puntaje(nota: str) -> int:
     return GRADE_TO_SCORE.get(str(nota or "").strip().upper(), 1)

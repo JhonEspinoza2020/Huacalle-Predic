@@ -15,7 +15,7 @@ def test_init_database_creates_schema(isolated_db):
     assert isolated_db.exists()
     assert status["ready"] is True
     assert status["schema_version"] == db_setup.SCHEMA_VERSION
-    assert status["table_count"] == 24
+    assert status["table_count"] == 28
 
 
 def test_guardar_prediccion_y_consultas(isolated_db):

@@ -37,6 +37,16 @@ venv/
 # Database artifacts
 backend-sidecar/database/colegio.db
 *.db
+*.db-wal
+*.db-shm
+private-data/
+datos_privados/
+modelo_privado/
+backend-sidecar/private/
+backend-sidecar/uploads/
+*.joblib
+*.pkl
+tmp/
 
 # Rust/Tauri build output
 src-tauri/target/

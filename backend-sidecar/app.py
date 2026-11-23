@@ -120,7 +120,10 @@ app = Flask(__name__)
 CORS(app)
 register_security_headers(app)
 
-init_database()
+init_database(seed=False)
+from siagie.routes import bp as siagie_blueprint
+app.register_blueprint(siagie_blueprint)
+app.config['MAX_CONTENT_LENGTH'] = 52 * 1024 * 1024
 
 
 @app.before_request
@@ -180,9 +183,12 @@ def _validar_payload_predict(payload: dict) -> dict:
 
 
 def _load_model():
+    # El pickle heredado se entrenó con ejemplos ficticios y carece de validación.
+    # No se deserializa automáticamente, tampoco el piloto sklearn 1.8.0.
+    from siagie.inference import load_validated_model
     if not MODEL_PATH.exists():
         return None
-    return joblib.load(MODEL_PATH)
+    return load_validated_model(MODEL_PATH, horizon='legacy_manual')
 
 
 model = _load_model()
@@ -272,6 +278,16 @@ def _risk_level_from_probability(high_risk_probability):
 
 
 def _analizar_riesgo(payload: dict, features: list) -> dict:
+    if model is None:
+        from risk_engine import evaluar_seguimiento
+        from siagie.parser import grade
+        result = evaluar_seguimiento({'year': datetime.now().year, 'period': str(payload.get('bimestre', 1)),
+            'notas': {'matematica': grade(payload['nota_matematica']), 'comunicacion': grade(payload['nota_lenguaje'])},
+            'asistencia': float(payload['asistencias'])})
+        level = {'prioritaria': 'alto', 'seguimiento': 'medio', 'sin_alerta': 'bajo', 'incompleto': 'bajo'}[result['nivel_atencion']]
+        return {'prediction_raw': None, 'confidence': None, 'probabilidad_alto': None, 'probabilidad_ml': None,
+                'nivel_riesgo': level, 'etiqueta': {'alto': 'Atención prioritaria', 'medio': 'Requiere seguimiento',
+                'bajo': 'Sin indicadores de alerta detectados'}[level], 'factores': result['indicadores'], 'metodo': result['metodo']}
     proba = model.predict_proba(features)[0]
     prediction_raw = int(model.predict(features)[0])
     confidence = float(proba[prediction_raw])
@@ -397,8 +413,9 @@ def _persist_prediction_record(
         matricula_id=matricula_id,
         carga_siagie_id=carga_siagie_id,
     )
-    nivel_riesgo = _risk_level_from_probability(proba_high_risk)
-    prediccion_id = guardar_prediccion(
+    nivel_riesgo = (payload.get('_nivel_atencion', 'bajo') if proba_high_risk is None
+                    else _risk_level_from_probability(proba_high_risk))
+    prediccion_id = None if proba_high_risk is None else guardar_prediccion(
         estudiante_id=estudiante_id,
         probabilidad_alto=proba_high_risk,
         nivel_riesgo=nivel_riesgo,
@@ -1537,18 +1554,9 @@ def api_estudiante_incidencias(estudiante_id: int):
 
 
 @app.post("/api/predict")
+@require_roles('director', 'docente')
 def api_predict():
     payload = request.get_json(silent=True) or {}
-
-    if model is None:
-        return (
-            jsonify(
-                {
-                    "error": "Modelo no encontrado. Ejecuta primero ml_models/train_model.py",
-                }
-            ),
-            500,
-        )
 
     try:
         payload = _validar_payload_predict(payload)
@@ -1557,6 +1565,7 @@ def api_predict():
         prediction_label = analisis["etiqueta"]
         confidence = analisis["confidence"]
         proba_high_risk = analisis["probabilidad_alto"]
+        payload['_nivel_atencion'] = analisis['nivel_riesgo']
     except ValueError as validation_error:
         return jsonify({"error": str(validation_error)}), 400
     except Exception as model_error:
@@ -1586,10 +1595,11 @@ def api_predict():
     response = {
         "received": payload,
         "prediction": prediction_label,
-        "confidence": round(confidence, 4),
+        "confidence": round(confidence, 4) if confidence is not None else None,
         "probabilidad_alto": analisis["probabilidad_alto"],
         "probabilidad_ml": analisis["probabilidad_ml"],
-        "model": "Random Forest + criterios pedagógicos",
+        "model": "Random Forest + criterios pedagógicos" if model is not None else "Indicadores pedagógicos (ML deshabilitado)",
+        "metodo": "ml_legacy" if model is not None else "indicadores_pedagogicos",
         "scale": "Notas literales peruanas: AD, A, B, C",
         "nivel_riesgo": analisis["nivel_riesgo"],
         "factores": analisis["factores"],
@@ -1604,7 +1614,7 @@ def api_upload_siagie():
         return (
             jsonify(
                 {
-                    "error": "Modelo no encontrado. Ejecuta primero ml_models/train_model.py",
+                    "error": "Modelo heredado no operativo. Use Detección SIAGIE para revisar e importar registros reales.",
                 }
             ),
             500,
@@ -1759,4 +1769,4 @@ def api_upload_siagie():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)
+    app.run(host="127.0.0.1", port=5000, debug=False, use_reloader=False)
