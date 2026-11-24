@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { API_BASE, authFetch, authFetchJson } from './apiClient';
 import { downloadBlob } from './downloadFile';
 import './siagie.css';
+import V3Panel from './V3Panel';
 
 const periods = [['1', 'Primer bimestre'], ['2', 'Segundo bimestre'], ['3', 'Tercer bimestre'], ['4', 'Cuarto bimestre'], ['FINAL', 'Evaluación final']];
 const levels = { prioritaria: 'Atención prioritaria', seguimiento: 'Seguimiento', sin_alerta: 'Sin alertas detectadas', incompleto: 'Registro incompleto' };
@@ -83,7 +84,8 @@ export default function SiagiePanel() {
   };
   return <div className="siagie-panel">
     <header><p className="siagie-eyebrow">I.E. N.º 32857 Huacalle</p><h2>Detección de Deserción — SIAGIE</h2><p>Detección temprana con registros académicos y seguimiento por periodos.</p></header>
-    <aside className="siagie-notice">Análisis pedagógico explicable. Estas categorías no son probabilidades de abandono. Random Forest permanece deshabilitado para uso operativo hasta contar con validación suficiente.</aside>
+    <V3Panel />
+    <aside className="siagie-notice">Importación tradicional por áreas: indicadores pedagógicos, sin probabilidades de abandono. El modelo anual sigue deshabilitado; para el experimento bimestral use el panel Random Forest V3 superior.</aside>
     {error && <p role="alert" className="siagie-error">{error}</p>}{message && <p role="status" className="siagie-success">{message}</p>}
     <section><h3>1. Importación de registros</h3><p>CSV, Excel o PDF tabular verificable · hasta 10 MB. Revise las notas antes de guardarlas.</p>
       <div className="siagie-fields"><label>Sección institucional autorizada<select onChange={e => chooseSection(e.target.value)} defaultValue=""><option value="">Reconocer del archivo</option>{options.map(s => <option key={s.id} value={s.id}>{s.anio} · {s.nivel_educativo} · {s.grado}° {s.seccion} · {s.turno}</option>)}</select></label>

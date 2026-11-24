@@ -123,6 +123,8 @@ register_security_headers(app)
 init_database(seed=False)
 from siagie.routes import bp as siagie_blueprint
 app.register_blueprint(siagie_blueprint)
+from siagie.v3_routes import bp as v3_blueprint
+app.register_blueprint(v3_blueprint)
 app.config['MAX_CONTENT_LENGTH'] = 52 * 1024 * 1024
 
 

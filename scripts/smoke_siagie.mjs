@@ -8,6 +8,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
   page.setDefaultTimeout(15000);
   const errors = [];
+  await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('http://127.0.0.1:5179');
   const login = await page.request.post('http://127.0.0.1:5000/api/auth/login', {data:{username:'admin',password:'admin2026'}});
@@ -18,6 +19,18 @@ try {
   await page.getByRole('button', {name:'Detección SIAGIE',exact:true}).click();
   await page.getByRole('heading',{name:'Detección de Deserción — SIAGIE'}).waitFor();
   console.log('Panel SIAGIE abierto');
+  if(process.env.V3_FIXTURE){
+    await page.getByLabel('Sección para importar').selectOption({index:3});
+    await page.getByLabel('Excel bimestral V3').setInputFiles(process.env.V3_FIXTURE);
+    await page.getByRole('button',{name:'Previsualizar V3',exact:true}).click();
+    await page.getByText('1 filas seleccionadas',{exact:false}).waitFor();
+    await page.getByRole('button',{name:'Guardar y evaluar V3',exact:true}).click();
+    await page.getByRole('button',{name:'FIXTURE-V3',exact:true}).waitFor();
+    await page.getByRole('button',{name:'FIXTURE-V3',exact:true}).click();
+    await page.getByRole('img',{name:'Asistencia registrada (%)',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Cerrar detalle V3',exact:true}).click();
+    console.log('PASS V3: Excel, puntuación RF real, persistencia y gráficos con red externa bloqueada.');
+  }
   await page.getByLabel('Sección institucional autorizada').selectOption({index:3});
   for (const [period, math, language] of [['1','C','B'],['2','C','C']]) {
     console.log('Importando periodo', period);

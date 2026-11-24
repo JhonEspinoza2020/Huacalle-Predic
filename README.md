@@ -1,5 +1,7 @@
 # PredictEdu / Edge-PRIDE
 
+La integración experimental [Random Forest V3](docs/v3/06_MANUAL_USUARIO.md) incluye importación Excel bimestral, inferencia local aislada, alertas híbridas y [métricas reproducidas](docs/v3/05_PRUEBAS_Y_METRICAS.md). Para instalar el artefacto privado y ejecutar sin internet consulte [la arquitectura y los comandos](docs/v3/03_ARQUITECTURA_EDGE_COMPUTING.md).
+
 Sistema de predicción de **riesgo de deserción escolar** para la I.E.I. N° 32857 — Huacalle.
 
 **Stack:** Tauri 2 + React + Vite (interfaz) · Flask + scikit-learn (motor local) · SQLite (preparado)

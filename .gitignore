@@ -33,6 +33,7 @@ coverage.xml
 # Local virtual environments
 venv/
 .venv/
+.venv-v3/
 
 # Database artifacts
 backend-sidecar/database/colegio.db

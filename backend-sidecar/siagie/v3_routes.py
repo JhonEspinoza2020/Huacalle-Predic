@@ -1,0 +1,126 @@
+import hashlib
+import json
+from uuid import uuid4
+from flask import Blueprint,jsonify,request,current_app,send_file
+from auth_guard import require_roles,get_current_user
+from database.repository import get_connection
+from . import v3,store
+from .routes import institution,private_dir,invalid,private_response
+
+bp=Blueprint('siagie_v3',__name__,url_prefix='/api/siagie/v3')
+bp.register_error_handler(ValueError,invalid)
+bp.after_request(private_response)
+SCHEMA='''CREATE TABLE IF NOT EXISTS siagie_v3_records(
+ id INTEGER PRIMARY KEY, institution TEXT NOT NULL, pseudonym TEXT NOT NULL,
+ year INTEGER NOT NULL, period INTEGER NOT NULL, section_id INTEGER NOT NULL REFERENCES secciones(id),
+ payload TEXT NOT NULL, history TEXT NOT NULL, import_id TEXT NOT NULL,
+ UNIQUE(institution,pseudonym,year,period));'''
+
+
+def authorize(c,rows,user,section):
+    authorized={s['id']:s for s in store.sections(c,user)}
+    if section not in authorized: raise ValueError('Sección no autorizada.')
+    s=authorized[section]
+    for r in rows:
+        if r['anio']!=s['anio'] or r['grado']!=s['grado']:
+            r['errores'].append('anio/grado: no coincide con la sección seleccionada.')
+        existing=c.execute('SELECT section_id FROM siagie_v3_records WHERE institution=? AND pseudonym=? AND year=?',
+                           (institution(),r['id_estudiante'],r['anio'])).fetchone()
+        if existing and existing['section_id']!=section: r['errores'].append('Identificador ya registrado en otra sección; requiere conciliación.')
+    return rows
+
+
+@bp.post('/preview')
+@require_roles('director','docente')
+def preview():
+    f=request.files.get('file')
+    if not f or not (f.filename or '').lower().endswith('.xlsx'): raise ValueError('Seleccione un Excel .xlsx.')
+    try: section=int(request.form.get('seccion_id',''))
+    except ValueError: raise ValueError('Seleccione una sección institucional.')
+    data=f.read(v3.MAX_BYTES+1); raw=v3.read_excel(data); identifier=uuid4().hex; user=get_current_user()
+    with get_connection() as c:
+        omitidos=0
+        if request.form.get('filtrar_seccion')=='1':
+            options={s['id']:s for s in store.sections(c,user)}
+            if section not in options: raise ValueError('Sección no autorizada.')
+            s=options[section]
+            all_rows=raw
+            raw=[r for r in raw if str(r.get('anio'))==str(s['anio']) and str(r.get('grado'))==str(s['grado'])]
+            omitidos=len(all_rows)-len(raw)
+        if not raw: raise ValueError('Sin filas para la sección seleccionada.')
+        rows=authorize(c,v3.validate(raw,current_app.config.get('SIAGIE_V3_RANGES')),user,section)
+        (private_dir()/(identifier+'.xlsx')).write_bytes(data)
+        c.execute('INSERT INTO siagie_imports(id,owner_id,institution,sha256,extension,defaults_json,rows_json) VALUES(?,?,?,?,?,?,?)',
+                  (identifier,user['id'],institution(),hashlib.sha256(data).hexdigest(),'.xlsx',store.dumps({'v3':True,'section_id':section}),store.dumps(raw)))
+        store.audit(c,user,'v3_preview',identifier)
+    return jsonify(id=identifier,registros=rows,total=len(rows),omitidos=omitidos,errores=sum(bool(r['errores']) for r in rows))
+
+
+@bp.post('/<identifier>/confirm')
+@require_roles('director','docente')
+def confirm(identifier):
+    user=get_current_user(); reason=str((request.get_json(silent=True) or {}).get('justificacion','')).strip()
+    with get_connection() as c:
+        c.execute('BEGIN IMMEDIATE')
+        batch=c.execute('SELECT * FROM siagie_imports WHERE id=? AND owner_id=? AND institution=?',(identifier,user['id'],institution())).fetchone()
+        if not batch: return jsonify(error='Importación no disponible.'),404
+        defaults=json.loads(batch['defaults_json'])
+        if not defaults.get('v3'): raise ValueError('Tipo de importación incorrecto.')
+        rows=authorize(c,v3.validate(json.loads(batch['rows_json']),current_app.config.get('SIAGIE_V3_RANGES')),user,defaults['section_id'])
+        if any(r['errores'] for r in rows): return jsonify(error='Corrija el archivo y vuelva a previsualizar.',registros=rows),422
+        if batch['state']=='confirmed': return jsonify(estado='ya_confirmado')
+        evaluated=v3.evaluate(rows,current_app.config.get('SIAGIE_V3_RULES'))
+        for r in evaluated:
+            old=c.execute('SELECT * FROM siagie_v3_records WHERE institution=? AND pseudonym=? AND year=? AND period=?',
+                          (institution(),r['id_estudiante'],r['anio'],r['bimestre'])).fetchone()
+            payload=store.dumps(r)
+            if old and old['payload']==payload: continue
+            if old and not reason: raise ValueError('Justifique la actualización de registros existentes.')
+            history=json.loads(old['history']) if old else []
+            history.append({'actor':user['id'],'import_id':identifier,'reason':reason or 'Importación inicial','payload':r})
+            c.execute('''INSERT INTO siagie_v3_records(institution,pseudonym,year,period,section_id,payload,history,import_id)
+              VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(institution,pseudonym,year,period) DO UPDATE SET payload=excluded.payload,
+              history=excluded.history,import_id=excluded.import_id''',
+              (institution(),r['id_estudiante'],r['anio'],r['bimestre'],defaults['section_id'],payload,store.dumps(history),identifier))
+        c.execute("UPDATE siagie_imports SET state='confirmed',confirmed_at=datetime('now') WHERE id=?",(identifier,))
+        store.audit(c,user,'v3_evaluate_confirm',identifier)
+    return jsonify(estado='confirmado',registros=evaluated)
+
+
+def visible(c,user):
+    ids={s['id'] for s in store.sections(c,user)}
+    rows=[json.loads(r['payload']) for r in c.execute('SELECT * FROM siagie_v3_records WHERE institution=? ORDER BY year,period',(institution(),)) if r['section_id'] in ids]
+    for field in ('anio','grado','bimestre'):
+        if request.args.get(field): rows=[r for r in rows if str(r[field])==request.args[field]]
+    return rows
+
+
+@bp.get('/resultados')
+@require_roles('director','docente')
+def results():
+    with get_connection() as c: rows=visible(c,get_current_user())
+    latest={}
+    for r in rows: latest[(r['id_estudiante'],r['anio'])]=r
+    records=list(latest.values())
+    if request.args.get('nivel_final'): records=[r for r in records if r['nivel_final']==request.args['nivel_final']]
+    return jsonify(registros=records,historial=rows,total=len(records),
+                   resumen={level:sum(r['nivel_final']==level for r in records) for level in ['ALTO','MEDIO','BAJO','INFORMACIÓN INSUFICIENTE']})
+
+
+@bp.get('/reporte')
+@require_roles('director','docente')
+def report():
+    from io import BytesIO
+    import csv
+    with get_connection() as c:
+        rows=visible(c,get_current_user()); store.audit(c,get_current_user(),'v3_export',len(rows))
+    if request.args.get('nivel_final'): rows=[r for r in rows if r['nivel_final']==request.args['nivel_final']]
+    from io import StringIO
+    out=StringIO(); fields=['id_estudiante','anio','grado','bimestre',*FEATURE_EXPORT,'nivel_final','modelo','puntuacion','umbral','reglas']
+    writer=csv.DictWriter(out,fieldnames=fields);writer.writeheader()
+    for r in rows:
+        values={k:r.get(k) for k in fields};values.update(modelo='V3-B1',puntuacion=r['rf'].get('puntuacion'),umbral=.4,reglas=r['reglas']['nivel'])
+        writer.writerow({k:("'"+v if isinstance(v,str) and v.startswith(('=','+','-','@')) else v) for k,v in values.items()})
+    return send_file(BytesIO(out.getvalue().encode('utf-8-sig')),mimetype='text/csv',as_attachment=True,download_name='seguimiento_v3.csv')
+
+FEATURE_EXPORT=v3.FEATURES[1:]

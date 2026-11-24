@@ -1,0 +1,13 @@
+# Integración Random Forest V3
+
+Artefacto original instalado: `backend-sidecar/private/v3/model.joblib`; manifiesto SHA-256: `model.json`. Ambos son privados e ignorados por Git. `scripts/install_v3.py` extrae únicamente el modelo y el resumen necesarios del ZIP autorizado, sin ejecutar código del paquete ni entrenar. No suba artefactos o datasets al repositorio.
+
+Contrato en `siagie/v3.py`: grado, faltas_bimestre, faltas_acumuladas, faltas_consecutivas_max, dias_clase_registrados, tardanzas_acumuladas, competencias_AD, competencias_A, competencias_B, competencias_C, repitio_anio_anterior. Se conserva ese orden, conversión a float, imputador mediano y bosque original. El control operativo es conservador: faltantes esenciales producen INFORMACIÓN INSUFICIENTE, sin convertir vacíos en ceros. El pipeline no se reconstruye en cada importación.
+
+`siagie/v3_worker.py` verifica sklearn 1.8.0 antes de cargar y comprueba características, corte B1 y umbral 0.40. El backend verifica previamente el hash del artefacto. El proceso recibe únicamente una matriz permitida; no recibe identidades ni desenlaces. Los errores de proceso se convierten en mensajes genéricos sin información personal. Solo instale ZIP de procedencia confiable: joblib no es un formato para código no confiable.
+
+La puntuación RF no se presenta como probabilidad calibrada. No se habilita V3 para B2–B4 ni para escalas nuevas. Los modelos anuales anteriores siguen teniendo su puerta de validación independiente. Además del cambio de lector, la reproducción agrega un rechazo de positivos sin mes posterior a mayo (convención conservadora de corte B1 de este experimento). Todos los positivos suministrados están fechados entre junio y noviembre; no se excluyó ninguno adicional ni se alteraron etiquetas o resultados. La institución debe confirmar las fechas exactas de cierre de B1 para nuevos datos.
+
+El script `ml_models/reproduce_v3.py` conserva los parámetros, particiones y selección del umbral del script adjunto. La adaptación de lectura consiste en sustituir el lector de `artifact_tool` por openpyxl de solo lectura para eliminar una dependencia de autoría no necesaria en el colegio. Las métricas y puntuaciones originales se reprodujeron. El artefacto reproducido se guardó fuera del repositorio y NO sustituyó el original instalado.
+
+API: POST `/api/siagie/v3/preview` (Excel y seccion_id), POST `/api/siagie/v3/<id>/confirm`, GET `/api/siagie/v3/resultados`, GET `/api/siagie/v3/reporte`. Todos requieren roles autorizados; cada importación pertenece a su autor. La confirmación vuelve a comprobar el alcance. Las etiquetas futuras se excluyen al leer, antes de la persistencia de filas y de inferencia. El original completo permanece privado para trazabilidad.
