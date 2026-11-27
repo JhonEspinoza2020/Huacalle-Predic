@@ -74,7 +74,7 @@ def read_excel(data,with_metadata=False):
                 missing=sorted(required-set(headers))
                 raise ExcelImportError('XLSX_MISSING_COLUMNS','XLSX válido, pero la hoja seleccionada no tiene la estructura V3. Columnas obligatorias ausentes: '+', '.join(missing),hoja=sheet.title,fila=1,columnas_faltantes=missing)
             # Lista permitida: las etiquetas nunca salen de este lector hacia inferencia/BD.
-            allowed = {'id_estudiante','anio','bimestre','escala','notas_vigesimales','modo_demostracion',*FEATURES}
+            allowed = {'id_estudiante','anio','bimestre','escala','notas_vigesimales','modo_demostracion','seccion','nivel_educativo','turno',*FEATURES}
             rows=[];blank=0
             empty=lambda value:value is None or (isinstance(value,str) and not value.strip())
             for i,row in enumerate(matrix,2):

@@ -1,3 +1,5 @@
+import WorkspaceNav,{FollowupNav,followupTabs} from './WorkspaceNav';
+import FollowupPanel from './FollowupPanel';
 import V3Panel from './V3Panel';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -382,8 +384,8 @@ function filterStudentsForEnroll(students, riskFilter, searchTerm, inscribedIds)
   return list;
 }
 
-export default function DocenteApp({ user, onLogout }) {
-  const [activeTab, setActiveTab] = useState("resumen");
+export default function DocenteApp({ user, onLogout, embedded=false, initialTab="resumen" }) {
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [formData, setFormData] = useState(initialForm);
   const [showCompetenciasOpcionales, setShowCompetenciasOpcionales] = useState(false);
   const [stats, setStats] = useState(initialStats);
@@ -730,7 +732,7 @@ export default function DocenteApp({ user, onLogout }) {
   }, [pendingDerivacion]);
 
   useEffect(() => {
-    if (activeTab !== "indicadores") return;
+    if (activeTab !== "resumen") return;
     loadIndicadores().catch(() => {
       setError("No se pudieron cargar los indicadores.");
     });
@@ -1708,9 +1710,9 @@ export default function DocenteApp({ user, onLogout }) {
   };
 
   return (
-    <main className="min-h-screen bg-zinc-950 px-4 py-4 text-zinc-100 sm:px-5">
+    <main className={embedded ? "min-w-0 text-zinc-100" : "min-h-screen bg-zinc-950 px-4 py-4 text-zinc-100 sm:px-5"}>
       <section className="mx-auto max-w-7xl">
-        <header className="mb-4 flex flex-col justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 shadow-lg shadow-black/20 sm:flex-row sm:items-center">
+        {!embedded && <header className="mb-4 flex flex-col justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 shadow-lg shadow-black/20 sm:flex-row sm:items-center">
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold text-white sm:text-3xl">PredictEdu</h1>
             <p className="mt-0.5 truncate text-sm text-zinc-400">
@@ -1745,50 +1747,18 @@ export default function DocenteApp({ user, onLogout }) {
             onChange={handleFileUpload}
             className="hidden"
           />
-        </header>
+        </header>}
 
-        <nav className="mb-4 flex flex-wrap gap-2">
-          <Tab
-            label="Resumen"
-            active={activeTab === "resumen"}
-            onClick={() => setActiveTab("resumen")}
-          />
-          <Tab
-            label="Seguimiento manual"
-            active={activeTab === "alertas_manuales"}
-            badge={alertsData.length > 0 ? alertsData.length : null}
-            onClick={() => setActiveTab("alertas_manuales")}
-          />
-          <Tab
-            label="Registro institucional"
-            active={activeTab === "registro"}
-            onClick={() => setActiveTab("registro")}
-          />
-          <Tab
-            label="Intervenciones"
-            active={activeTab === "intervenciones"}
-            onClick={() => setActiveTab("intervenciones")}
-          />
-          <Tab
-            label="Reforzamiento"
-            active={activeTab === "reforzamiento"}
-            onClick={() => setActiveTab("reforzamiento")}
-          />
-          <Tab
-            label="Convivencia"
-            active={activeTab === "convivencia"}
-            onClick={() => setActiveTab("convivencia")}
-          />
-          <Tab
-            label="Indicadores"
-            active={activeTab === "indicadores"}
-            onClick={() => setActiveTab("indicadores")}
-          />
-          <Tab label="Detección SIAGIE" active={activeTab === 'deteccion'} onClick={() => setActiveTab('deteccion')} />
-          <Tab label="Estudiantes" active={activeTab==='estudiantes'} onClick={()=>setActiveTab('estudiantes')}/>
-          <Tab label="Alertas" active={activeTab==='alertas'} onClick={()=>setActiveTab('alertas')}/>
-          <Tab label="Evaluación manual" active={activeTab==='manual'} onClick={()=>setActiveTab('manual')}/>
-        </nav>
+        {!embedded && <>
+          <div className="workspace-utilities" onClick={e=>{if(e.target.closest('button'))e.currentTarget.querySelectorAll('details').forEach(d=>d.open=false);}} onKeyDown={e=>{if(e.key==='Escape')e.currentTarget.querySelectorAll('details').forEach(d=>d.open=false);}}>
+            <details><summary>Configuración</summary><div><button onClick={()=>setActiveTab('registro')}>Registro institucional</button></div></details>
+            <details><summary>Herramientas</summary><div><button onClick={()=>setActiveTab('manual')}>Evaluación manual</button></div></details>
+          </div>
+          <WorkspaceNav active={activeTab} onNavigate={setActiveTab}/>
+        </>}
+        {followupTabs.includes(activeTab)&&<FollowupNav active={activeTab} onNavigate={setActiveTab}/>}
+        {activeTab==='seguimiento'&&<FollowupPanel/>}
+
         {activeTab === 'deteccion' && <SiagiePanel />}
         {activeTab === 'resumen' && <V3Panel mode="summary" />}
         {activeTab === 'estudiantes' && <V3Panel mode="students" />}
@@ -2669,7 +2639,8 @@ export default function DocenteApp({ user, onLogout }) {
           />
         )}
 
-        {activeTab === "indicadores" && (
+        {activeTab === "resumen" && (
+          <details className="secondary-indicators"><summary>Indicadores mensuales de seguimiento</summary>
           <IndicadoresPanel
             anio={indicadorAnio}
             mes={indicadorMes}
@@ -2681,6 +2652,7 @@ export default function DocenteApp({ user, onLogout }) {
             onCalcular={handleCalcularIndicadores}
             esAdmin={user?.rol === "admin"}
           />
+          </details>
         )}
       </section>
     </main>

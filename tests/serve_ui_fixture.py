@@ -2,6 +2,7 @@
 import sys
 import tempfile
 import os
+import zipfile
 from pathlib import Path
 
 if '--test-fixtures' not in sys.argv:
@@ -9,6 +10,8 @@ if '--test-fixtures' not in sys.argv:
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / 'backend-sidecar'))
 (root / 'tmp').mkdir(exist_ok=True)
+with zipfile.ZipFile(root/'tmp/v3-demo-fixture.zip','w',zipfile.ZIP_DEFLATED) as demo_zip:
+    demo_zip.write(root/'backend-sidecar/resources/v3/Demostracion_Ficticia_V3.xlsx','B1/ejemplo.xlsx')
 with tempfile.TemporaryDirectory(prefix='siagie-ui-', dir=root / 'tmp') as folder:
     if os.environ.get('TEST_FIXTURE_DIR'):
         fixture_path=Path(os.environ['TEST_FIXTURE_DIR']).resolve()

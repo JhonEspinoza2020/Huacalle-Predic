@@ -1,0 +1,24 @@
+import {useEffect,useState} from 'react';
+import {API_BASE,authFetchJson} from './apiClient';
+export const actionLabels={intervencion:'Intervención',contacto:'Contacto y seguimiento',reforzamiento:'Reforzamiento',convivencia:'Convivencia'};
+export function DataScope({value,onChange}){
+ return <label className="data-scope">Datos mostrados<select value={value} onChange={e=>onChange(e.target.value)}><option value="institucional">Registros institucionales</option><option value="demostracion">Modo demostración</option></select></label>;
+}
+export function initialScope(){return sessionStorage.getItem('huacalle_v3_scope')||'institucional';}
+export function rememberScope(value){sessionStorage.setItem('huacalle_v3_scope',value);}
+export function FollowupComposer({record,onSaved}){
+ const [kind,setKind]=useState('intervencion'),[note,setNote]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ const [history,setHistory]=useState([]),[historyError,setHistoryError]=useState('');
+ const loadHistory=()=>authFetchJson(`${API_BASE}/api/siagie/v3/seguimiento?tipo_datos=${record.modo_demostracion?'demostracion':'institucional'}`).then(d=>setHistory(d.acciones.filter(a=>a.id_estudiante===record.id_estudiante&&a.anio===record.anio))).catch(e=>setHistoryError(e.message));
+ useEffect(()=>{loadHistory();},[record.id_estudiante,record.anio,record.modo_demostracion]);
+ const save=async e=>{e.preventDefault();setBusy(true);setMessage('');try{
+   await authFetchJson(`${API_BASE}/api/siagie/v3/seguimiento`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id_estudiante:record.id_estudiante,anio:record.anio,bimestre:record.bimestre,tipo:kind,nota:note})});
+   setNote('');setMessage('Acción guardada en Seguimiento.');await loadHistory();window.dispatchEvent(new Event('siagie-followup-updated'));onSaved?.();
+ }catch(e){setMessage(e.message);}finally{setBusy(false);}};
+ return <div><h4>Historial de seguimiento del estudiante</h4>{historyError&&<p role="alert">{historyError}</p>}<div className="followup-list">{history.map(a=><article key={a.id}><strong>{actionLabels[a.tipo]} · B{a.bimestre}</strong><p>{a.nota}</p><small>{a.fecha} UTC</small></article>)}{!history.length&&<p>Sin acciones registradas para este estudiante-año.</p>}</div><form onSubmit={save}><h4>Registrar intervención o acción de seguimiento</h4><p>Se guarda en el historial de {record.id_estudiante}, {record.anio}, B{record.bimestre}. {record.modo_demostracion?'Acción ficticia de demostración.':''}</p><div className="siagie-fields"><label>Tipo de acción<select aria-label="Tipo de acción" value={kind} onChange={e=>setKind(e.target.value)}>{Object.entries(actionLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label></div>{kind==='reforzamiento'&&<p>Esta nota documenta el seguimiento. Las inscripciones a talleres se gestionan en Seguimiento → Reforzamiento.</p>}{kind==='convivencia'&&<p>Las incidencias y derivaciones formales se gestionan en Seguimiento → Convivencia.</p>}<label>Nota de seguimiento<textarea required minLength={3} maxLength={2000} value={note} onChange={e=>setNote(e.target.value)}/></label><button disabled={busy}>Guardar acción</button>{message&&<p role="status">{message}</p>}</form></div>;
+}
+export default function FollowupPanel(){
+ const [scope,setScope]=useState(initialScope),[kind,setKind]=useState(''),[actions,setActions]=useState([]),[error,setError]=useState('');
+ useEffect(()=>{const load=()=>authFetchJson(`${API_BASE}/api/siagie/v3/seguimiento?tipo_datos=${scope}`).then(d=>setActions(d.acciones)).catch(e=>setError(e.message));load();window.addEventListener('siagie-followup-updated',load);return()=>window.removeEventListener('siagie-followup-updated',load);},[scope]);
+ return <section className="siagie-panel"><div className="v3-header"><h3>Acciones sobre alertas SIAGIE</h3><DataScope value={scope} onChange={v=>{rememberScope(v);setScope(v);}}/></div>{scope==='demostracion'&&<p className="siagie-notice">Modo demostración: acciones sobre registros ficticios.</p>}<p>Abra un perfil desde Estudiantes o Alertas para registrar una intervención, contacto, reforzamiento o acción de convivencia.</p>{error&&<p role="alert">{error}</p>}<label>Filtrar tipo de acción<select value={kind} onChange={e=>setKind(e.target.value)}><option value="">Todos los tipos</option>{Object.entries(actionLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><div className="followup-list">{actions.filter(a=>!kind||a.tipo===kind).map(a=><article key={a.id}><h4>{actionLabels[a.tipo]} · {a.id_estudiante} · {a.anio} / B{a.bimestre}</h4><p>{a.nota}</p><small>{a.fecha} UTC · Riesgo actual {a.nivel_final}</small></article>)}{!actions.length&&<p>No hay acciones guardadas para este grupo de datos.</p>}</div></section>;
+}

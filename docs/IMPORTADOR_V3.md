@@ -2,6 +2,8 @@
 
 Corrección del 27 de noviembre de 2026. Rama: `codex/correccion-importador-xlsx-v3`. La versión estable anterior permanece en `codex/entrega-diciembre-2026`, commit `ad4f6b2`. Esta corrección no publica cambios.
 
+Actualización de navegación: consulte `NAVEGACION_Y_AUDITORIA.md`. El módulo principal se llama Importar SIAGIE; reconoce sección y admite ZIP de XLSX V3. Las consultas separan registros institucionales de demostración.
+
 ## Causa exacta del rechazo
 
 Los libros de demostración suministrados son contenedores XLSX y XML válidos. Sus hojas no incluyen el elemento opcional `dimension`. Con `openpyxl.load_workbook(..., read_only=True)`, `max_row` y `max_column` son `None`. El importador anterior ejecutaba `sheet.max_row > 5001`, provocando `TypeError: '>' not supported between instances of 'NoneType' and 'int'`. Un `except Exception` convertía el fallo del lector en «Excel corrupto o no interpretable».
@@ -61,7 +63,7 @@ El formulario manual permanece en «Evaluación manual», identificado como eval
 ## Probar con el Excel ficticio
 
 1. Inicie sesión. En **Detección SIAGIE**, pulse **Descargar Excel ficticio**. **Descargar plantilla Excel** entrega el libro vacío para otros registros.
-2. Seleccione una sección institucional autorizada del **año 2023, grado 1 de secundaria**. Si no existe, un administrador debe crearla y asignarla al docente antes de importar. La letra de sección puede variar; el año/grado deben coincidir. El ejemplo contiene B1.
+2. El archivo reconoce el **año 2023, grado 1 de secundaria y B1**. Debe existir una sección autorizada para ese contexto. Si hay varias, complete `seccion` en el archivo o abra «Resolver sección o importar sólo una sección». Si no existe, un administrador debe configurarla y asignarla al docente. No hace falta elegir grado antes de cargar.
 3. Seleccione el archivo ficticio y pulse **Previsualizar V3**. Debe mostrar hoja `Registro_Estudiantes`, **6 válidas, 0 rechazadas y 0 duplicadas**.
 4. Pulse **Guardar y evaluar V3**. Con el artefacto original instalado, la prueba produce **2 ALTO, 2 MEDIO y 2 BAJO** finales. Se muestran la puntuación real RF, sus clasificaciones separadas, las reglas, motivos y origen. Estos seis casos son didácticos y no constituyen nuevas métricas de evaluación.
 5. Abra **Resumen**, **Estudiantes** y **Alertas**: total 6; cuatro alertas altas/medias y seis historiales estudiantiles. Abra un identificador para revisar asistencia y competencias. No vuelva a introducir notas manualmente.

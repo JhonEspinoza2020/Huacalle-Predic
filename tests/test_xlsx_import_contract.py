@@ -85,7 +85,8 @@ def test_official_demo_preview_confirm_shared_views_and_idempotence(isolated_db,
     for response in [previewed,preview()]:
         confirmed=client.post('/api/siagie/v3/'+response.json['id']+'/confirm',json={})
         assert confirmed.status_code==200,confirmed.json
-    result=client.get('/api/siagie/v3/resultados').json
+    assert client.get('/api/siagie/v3/resultados').json['total']==0
+    result=client.get('/api/siagie/v3/resultados?tipo_datos=demostracion').json
     assert result['total']==6 and len(result['historial'])==6
     assert result['registros_demostracion']==6
     assert all(r['rf']['disponible'] for r in result['registros'])

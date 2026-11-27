@@ -17,10 +17,11 @@ try {
   const session = await login.json();
   await page.evaluate(({token,user}) => { localStorage.setItem('predictedu_token',token); localStorage.setItem('predictedu_user',JSON.stringify(user)); }, session);
   await page.reload();
-  await page.getByRole('button', {name:'Detección SIAGIE',exact:true}).click();
+  await page.getByRole('button', {name:'Importar SIAGIE',exact:true}).click();
   await page.getByRole('heading',{name:'Detección de Deserción — SIAGIE'}).waitFor();
   console.log('Panel SIAGIE abierto');
   if(process.env.V3_FIXTURE){
+    await page.getByText('Resolver sección o importar sólo una sección',{exact:true}).click();
     await page.getByLabel('Sección para importar').selectOption({index:3});
     await page.getByLabel('Excel bimestral V3').setInputFiles(process.env.V3_FIXTURE);
     await page.getByRole('button',{name:'Previsualizar V3',exact:true}).click();
