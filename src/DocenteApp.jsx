@@ -620,25 +620,6 @@ export default function DocenteApp({ user, onLogout, embedded=false, initialTab=
   }, [loadSecciones]);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const data = await fetchJson(`${API_BASE}/api/estudiantes/invalidos`, {
-          method: "DELETE",
-        });
-        if (!cancelled && data.eliminados > 0) {
-          await refreshDashboard();
-        }
-      } catch {
-        // Sin permiso o servidor no disponible aun.
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
     refreshDashboard();
   }, [refreshDashboard]);
 

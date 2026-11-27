@@ -141,6 +141,7 @@ try{
    await teacher.getByRole('button',{name:'Registro institucional',exact:true}).click();
    assert.equal((await registry).status(),200);
    assert.equal(requests.filter(r=>r.method==='POST'&&r.path.includes('predict')).length,0);
+   assert.equal(requests.filter(r=>r.method==='DELETE').length,0,'Navegar nunca debe eliminar registros.');
    assert.equal(failures.length,0,failures.join('\n'));
    await writeFile('tmp/ui-v3/before-restart.json',JSON.stringify(first,null,2));
    await writeFile('tmp/ui-v3/actions-before-restart.json',JSON.stringify(await get('/api/siagie/v3/seguimiento?tipo_datos=demostracion'),null,2));

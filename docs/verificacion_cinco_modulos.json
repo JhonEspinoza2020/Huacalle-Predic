@@ -68,5 +68,8 @@
   "conexion_externa_bloqueada_en_navegador": true,
   "desconexion_fisica_nueva": false,
   "sha256_rf_original": "a9894e383a32dde05d1443a2cd33d889beca2b6b0eb535dbf29a30262fdec16a",
-  "publicado_en_github": false
+  "publicado_en_github": false,
+  "navegacion_sin_solicitudes_delete": true,
+  "limpieza_automatica_heredada_retirada": true,
+  "historiales_academicos_intactos_tras_navegar": true
 }

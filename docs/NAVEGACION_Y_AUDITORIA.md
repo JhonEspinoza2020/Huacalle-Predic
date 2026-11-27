@@ -14,6 +14,8 @@ Implementación del 27 de noviembre de 2026 para la entrega del 2 de diciembre. 
 
 El menú principal tiene exactamente cinco botones, en una fila cuando hay espacio, y se adapta al ancho disponible. Los controles nativos permiten Tab/Enter/Espacio; los menús secundarios también cierran con Escape. Un único desplegable de detalles técnicos contiene las limitaciones experimentales por pantalla. El CSV de evaluación incluye una columna explícita de limitaciones, sin nombres personales.
 
+Se retiró una limpieza automática heredada que solicitaba borrar estudiantes al montar la interfaz docente. Abrir un módulo no modifica datos académicos ni elimina registros; las acciones sobre datos requieren usar sus controles explícitos. Se mantienen la fecha de último acceso y la auditoría de consultas. La comprobación de navegador rechaza cualquier petición DELETE durante la navegación.
+
 ## Importación automática y ZIP
 
 El XLSX mantiene el contrato documentado en `IMPORTADOR_V3.md`. No se exige seleccionar grado antes de cargar. Año, grado y bimestre se leen de los datos; la sección se resuelve sólo entre las autorizadas para el usuario. Los encabezados opcionales `seccion`, `nivel_educativo` y `turno` ayudan a desambiguar y se usan únicamente como contexto institucional; no entran en la matriz del bosque.
