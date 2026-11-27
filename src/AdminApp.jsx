@@ -1,3 +1,4 @@
+import V3Panel from './V3Panel';
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   API_BASE,
@@ -322,7 +323,7 @@ export default function AdminApp({ user, onLogout }) {
 
         <nav className="mb-6 flex flex-wrap gap-2">
           <AdminTab
-            label="Panel"
+            label="Resumen"
             icon={IconChart}
             active={activeTab === "panel"}
             onClick={() => setActiveTab("panel")}
@@ -364,8 +365,14 @@ export default function AdminApp({ user, onLogout }) {
             onClick={() => setActiveTab("mantenimiento")}
           />
           <AdminTab label="Detección SIAGIE" icon={IconChart} active={activeTab === 'deteccion'} onClick={() => setActiveTab('deteccion')} />
+          <AdminTab label="Estudiantes" icon={IconUsers} active={activeTab==='estudiantes'} onClick={()=>setActiveTab('estudiantes')}/>
+          <AdminTab label="Alertas" icon={IconChart} active={activeTab==='alertas'} onClick={()=>setActiveTab('alertas')}/>
+          <AdminTab label="Gestión institucional" icon={IconDatabase} active={activeTab==='gestion'} onClick={()=>setActiveTab('gestion')}/>
         </nav>
         {activeTab === 'deteccion' && <SiagiePanel />}
+        {activeTab === 'panel' && <V3Panel mode="summary" />}
+        {activeTab === 'estudiantes' && <V3Panel mode="students" />}
+        {activeTab === 'alertas' && <V3Panel mode="alerts" />}
 
         {loading ? (
           <p className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 text-sm text-zinc-400">
@@ -373,7 +380,7 @@ export default function AdminApp({ user, onLogout }) {
           </p>
         ) : (
           <>
-            {activeTab === "panel" && (
+            {activeTab === "gestion" && (
               <div className="space-y-6">
                 <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                   <StatCard

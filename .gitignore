@@ -48,6 +48,7 @@ backend-sidecar/uploads/
 *.joblib
 *.pkl
 tmp/
+outputs/
 
 # Rust/Tauri build output
 src-tauri/target/

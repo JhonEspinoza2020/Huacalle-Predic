@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const api=process.env.TEST_API_BASE||'http://127.0.0.1:5000';
 const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHANNEL ? {channel:process.env.PLAYWRIGHT_CHANNEL} : {}) });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
@@ -11,7 +12,7 @@ try {
   await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('http://127.0.0.1:5179');
-  const login = await page.request.post('http://127.0.0.1:5000/api/auth/login', {data:{username:'admin',password:'admin2026'}});
+  const login = await page.request.post(`${api}/api/auth/login`, {data:{username:'admin',password:'admin2026'}});
   if (!login.ok()) throw new Error('El servidor de fixtures no está disponible.');
   const session = await login.json();
   await page.evaluate(({token,user}) => { localStorage.setItem('predictedu_token',token); localStorage.setItem('predictedu_user',JSON.stringify(user)); }, session);
@@ -31,6 +32,7 @@ try {
     await page.getByRole('button',{name:'Cerrar detalle V3',exact:true}).click();
     console.log('PASS V3: Excel, puntuación RF real, persistencia y gráficos con red externa bloqueada.');
   }
+  await page.getByText('Importación académica por áreas · seguimiento pedagógico sin RF',{exact:true}).click();
   await page.getByLabel('Sección institucional autorizada').selectOption({index:3});
   for (const [period, math, language] of [['1','C','B'],['2','C','C']]) {
     console.log('Importando periodo', period);

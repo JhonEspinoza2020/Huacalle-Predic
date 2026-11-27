@@ -11,6 +11,12 @@ from .routes import institution,private_dir,invalid,private_response
 bp=Blueprint('siagie_v3',__name__,url_prefix='/api/siagie/v3')
 bp.register_error_handler(ValueError,invalid)
 bp.after_request(private_response)
+
+
+@bp.errorhandler(v3.ExcelImportError)
+def excel_error(error):
+    status=503 if error.code=='XLSX_READER_UNAVAILABLE' else 400
+    return jsonify(error=str(error),codigo=error.code,**error.details),status
 SCHEMA='''CREATE TABLE IF NOT EXISTS siagie_v3_records(
  id INTEGER PRIMARY KEY, institution TEXT NOT NULL, pseudonym TEXT NOT NULL,
  year INTEGER NOT NULL, period INTEGER NOT NULL, section_id INTEGER NOT NULL REFERENCES secciones(id),
@@ -38,7 +44,7 @@ def preview():
     if not f or not (f.filename or '').lower().endswith('.xlsx'): raise ValueError('Seleccione un Excel .xlsx.')
     try: section=int(request.form.get('seccion_id',''))
     except ValueError: raise ValueError('Seleccione una sección institucional.')
-    data=f.read(v3.MAX_BYTES+1); raw=v3.read_excel(data); identifier=uuid4().hex; user=get_current_user()
+    data=f.read(v3.MAX_BYTES+1); raw,metadata=v3.read_excel(data,with_metadata=True); identifier=uuid4().hex; user=get_current_user()
     with get_connection() as c:
         omitidos=0
         if request.form.get('filtrar_seccion')=='1':
@@ -54,7 +60,7 @@ def preview():
         c.execute('INSERT INTO siagie_imports(id,owner_id,institution,sha256,extension,defaults_json,rows_json) VALUES(?,?,?,?,?,?,?)',
                   (identifier,user['id'],institution(),hashlib.sha256(data).hexdigest(),'.xlsx',store.dumps({'v3':True,'section_id':section}),store.dumps(raw)))
         store.audit(c,user,'v3_preview',identifier)
-    return jsonify(id=identifier,registros=rows,total=len(rows),omitidos=omitidos,errores=sum(bool(r['errores']) for r in rows))
+    return jsonify(id=identifier,registros=rows,total=len(rows),omitidos=omitidos,errores=sum(bool(r['errores']) for r in rows),**metadata)
 
 
 @bp.post('/<identifier>/confirm')
@@ -79,6 +85,7 @@ def confirm(identifier):
             if old:
                 previous=json.loads(old['payload'])
                 previous.pop('analizado_en',None)
+                previous.setdefault('modo_demostracion',False)
                 if previous==r: continue
             if old and not reason: raise ValueError('Justifique la actualización de registros existentes.')
             r['analizado_en']=datetime.now(timezone.utc).isoformat()
@@ -111,7 +118,34 @@ def results():
     records=list(latest.values())
     if request.args.get('nivel_final'): records=[r for r in records if r['nivel_final']==request.args['nivel_final']]
     return jsonify(registros=records,historial=rows,total=len(records),
+                   validos=sum(not r.get('errores') for r in records),
+                   registros_demostracion=sum(bool(r.get('modo_demostracion')) for r in records),
                    resumen={level:sum(r['nivel_final']==level for r in records) for level in ['ALTO','MEDIO','BAJO','INFORMACIÓN INSUFICIENTE']})
+
+
+@bp.get('/estado-modelo')
+@require_roles('director','docente')
+def model_status():
+    # Una inferencia real comprueba también entorno, hash y contrato, sin guardar alumnos.
+    probe={key:0 for key in v3.FEATURES}
+    probe.update(grado=1,dias_clase_registrados=40,competencias_A=1)
+    try:
+        v3.predict([probe])
+        return jsonify(estado='disponible',version='V3-B1',umbral=.4,corte='B1',experimental=True)
+    except ValueError as e:
+        return jsonify(estado='no_disponible',version='V3-B1',motivo=str(e),experimental=True)
+
+
+@bp.get('/plantilla/<kind>')
+@require_roles('director','docente')
+def template(kind):
+    from pathlib import Path
+    names={'oficial':'Plantilla_Importacion_V3.xlsx','demostracion':'Demostracion_Ficticia_V3.xlsx'}
+    if kind not in names: return jsonify(error='Plantilla no disponible.'),404
+    file=Path(__file__).resolve().parents[1]/'resources'/'v3'/names[kind]
+    if not file.is_file():return jsonify(error='La plantilla no está instalada en esta versión.'),503
+    with get_connection() as c:store.audit(c,get_current_user(),'v3_template_'+kind,names[kind])
+    return send_file(file,as_attachment=True,download_name=names[kind])
 
 
 @bp.get('/reporte')

@@ -1,3 +1,4 @@
+import V3Panel from './V3Panel';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   API_BASE,
@@ -640,7 +641,7 @@ export default function DocenteApp({ user, onLogout }) {
   }, [refreshDashboard]);
 
   useEffect(() => {
-    if (activeTab !== "estudiantes") {
+    if (activeTab !== "registro") {
       return;
     }
     if (validateBusquedaEstudiante(studentFilters.busqueda)) {
@@ -1090,7 +1091,7 @@ export default function DocenteApp({ user, onLogout }) {
       setStudentFilters(updatedFilters);
       setStudentSearchError("");
       await refreshDashboard();
-      if (activeTab === "estudiantes") {
+      if (activeTab === "registro") {
         await loadStudents(updatedFilters);
       }
     } catch (registerErr) {
@@ -1174,7 +1175,7 @@ export default function DocenteApp({ user, onLogout }) {
   };
 
   const startAnalysisForStudent = async (student) => {
-    setActiveTab("resumen");
+    setActiveTab("manual");
     setError("");
     setSearchMessage("");
     setResult(null);
@@ -1753,15 +1754,15 @@ export default function DocenteApp({ user, onLogout }) {
             onClick={() => setActiveTab("resumen")}
           />
           <Tab
-            label="Alertas"
-            active={activeTab === "alertas"}
+            label="Seguimiento manual"
+            active={activeTab === "alertas_manuales"}
             badge={alertsData.length > 0 ? alertsData.length : null}
-            onClick={() => setActiveTab("alertas")}
+            onClick={() => setActiveTab("alertas_manuales")}
           />
           <Tab
-            label="Estudiantes"
-            active={activeTab === "estudiantes"}
-            onClick={() => setActiveTab("estudiantes")}
+            label="Registro institucional"
+            active={activeTab === "registro"}
+            onClick={() => setActiveTab("registro")}
           />
           <Tab
             label="Intervenciones"
@@ -1784,8 +1785,14 @@ export default function DocenteApp({ user, onLogout }) {
             onClick={() => setActiveTab("indicadores")}
           />
           <Tab label="Detección SIAGIE" active={activeTab === 'deteccion'} onClick={() => setActiveTab('deteccion')} />
+          <Tab label="Estudiantes" active={activeTab==='estudiantes'} onClick={()=>setActiveTab('estudiantes')}/>
+          <Tab label="Alertas" active={activeTab==='alertas'} onClick={()=>setActiveTab('alertas')}/>
+          <Tab label="Evaluación manual" active={activeTab==='manual'} onClick={()=>setActiveTab('manual')}/>
         </nav>
         {activeTab === 'deteccion' && <SiagiePanel />}
+        {activeTab === 'resumen' && <V3Panel mode="summary" />}
+        {activeTab === 'estudiantes' && <V3Panel mode="students" />}
+        {activeTab === 'alertas' && <V3Panel mode="alerts" />}
 
         {error && (
           <p className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
@@ -1793,8 +1800,9 @@ export default function DocenteApp({ user, onLogout }) {
           </p>
         )}
 
-        {activeTab === "resumen" && (
+        {activeTab === "manual" && (
           <>
+            <aside className="siagie-notice">Evaluación manual pedagógica independiente. No utiliza Random Forest V3 ni sus métricas experimentales.</aside>
             <section className="mb-4 grid gap-3 sm:grid-cols-3">
               <SummaryCard title="Riesgo alto" value={stats.alto} tone="red" />
               <SummaryCard title="Riesgo medio" value={stats.medio} tone="orange" />
@@ -1963,7 +1971,7 @@ export default function DocenteApp({ user, onLogout }) {
           </>
         )}
 
-        {activeTab === "alertas" && (
+        {activeTab === "alertas_manuales" && (
           <section className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-4">
             <h2 className="text-base font-semibold text-white">
               Alertas de riesgo
@@ -1991,7 +1999,7 @@ export default function DocenteApp({ user, onLogout }) {
           </section>
         )}
 
-        {activeTab === "estudiantes" && (
+        {activeTab === "registro" && (
           <div className="space-y-6">
             <section className="rounded-xl border border-emerald-900/30 bg-zinc-900/80 p-4">
               <h2 className="text-base font-semibold text-white">Registrar nuevo alumno</h2>
@@ -3718,10 +3726,9 @@ function ResultPanel({ result, riskLevel, riskStyles, motivationalMessage, onCle
           </p>
           <p className="mt-1 text-sm text-zinc-400">{result.prediction}</p>
           <p className="mt-2 text-sm text-zinc-200">
-            {result.metodo === 'indicadores_pedagogicos' ? 'Seguimiento pedagógico. ML deshabilitado. ' : 'Confianza del modelo: '}
-            {typeof result.confidence === "number"
-              ? `${(result.confidence * 100).toFixed(1)}%`
-              : "No disponible"}
+            {result.metodo === 'indicadores_pedagogicos'
+              ? 'Evaluación por indicadores pedagógicos. Sin puntuación de Random Forest.'
+              : `Confianza del modelo: ${typeof result.confidence === 'number' ? `${(result.confidence * 100).toFixed(1)}%` : 'No disponible'}`}
           </p>
           {typeof result.probabilidad_alto === "number" && (
             <p className="mt-1 text-sm text-zinc-300">

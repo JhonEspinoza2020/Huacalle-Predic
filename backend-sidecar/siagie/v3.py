@@ -28,39 +28,79 @@ def normalize_grade(value, ranges=None):
     return {'original':value,'escala':'vigesimal_provisional','categoria':matches[0],'version_normalizacion':'rangos-provisionales-v1'}
 
 
-def read_excel(data):
-    from openpyxl import load_workbook
+class ExcelImportError(ValueError):
+    """Error de archivo con clasificación segura para la vista de revisión."""
+    def __init__(self,code,message,**details):
+        super().__init__(message)
+        self.code=code
+        self.details=details
+
+
+def read_excel(data,with_metadata=False):
     import zipfile
+    from xml.etree.ElementTree import ParseError
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        raise ExcelImportError('XLSX_READER_UNAVAILABLE','El lector XLSX no está instalado en el backend. Contacte con administración.') from None
     if not data or len(data) > MAX_BYTES:
-        raise ValueError('Archivo vacío o mayor de 10 MB.')
+        raise ExcelImportError('XLSX_SIZE_LIMIT','Archivo vacío o mayor de 10 MB.')
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             if sum(e.file_size for e in z.infolist()) > 50*1024*1024:
-                raise ValueError('Libro expandido demasiado grande.')
+                raise ExcelImportError('XLSX_EXPANSION_LIMIT','El libro expandido supera 50 MB.')
+            if '[Content_Types].xml' not in z.namelist():
+                raise ExcelImportError('XLSX_INVALID_CONTAINER','El archivo ZIP no contiene un documento XLSX válido.')
         book = load_workbook(io.BytesIO(data),read_only=True,data_only=False)
         try:
             sheet = book['Registro_Estudiantes'] if 'Registro_Estudiantes' in book.sheetnames else book.active
-            if sheet.max_row > 5001:
-                raise ValueError('Máximo 5000 filas.')
-            matrix = list(sheet.values)
-            headers = [str(v or '').strip() for v in matrix[0]]
-            if len(set(headers)) != len(headers):
-                raise ValueError('Encabezados duplicados.')
+            if sheet is None:
+                raise ExcelImportError('XLSX_SCHEMA_MISMATCH','XLSX válido, pero sin una hoja de cálculo seleccionable.')
+            # Las dimensiones son metadatos opcionales o pueden ser inexactas.
+            # No comparar max_row=None ni usar límites declarados para truncar datos.
+            sheet.reset_dimensions()
+            matrix=sheet.iter_rows(values_only=True)
+            first=next(matrix,())
+            headers=[str(v if v is not None else '').strip() for v in first]
+            named=[h for h in headers if h]
+            if not named:
+                raise ExcelImportError('XLSX_SCHEMA_MISMATCH','XLSX válido, pero la fila 1 no contiene encabezados. Use la plantilla V3.',hoja=sheet.title,fila=1)
+            if len(set(named))!=len(named):
+                raise ExcelImportError('XLSX_DUPLICATE_HEADERS','XLSX válido, pero hay encabezados duplicados en la fila 1.',hoja=sheet.title,fila=1)
             required = {'id_estudiante','anio','bimestre',*FEATURES} - {'faltas_acumuladas'}
             if 'notas_vigesimales' in headers:
                 required -= {'competencias_'+c for c in ['AD','A','B','C']}
             if required-set(headers):
-                raise ValueError('Columnas obligatorias ausentes: '+', '.join(sorted(required-set(headers))))
+                missing=sorted(required-set(headers))
+                raise ExcelImportError('XLSX_MISSING_COLUMNS','XLSX válido, pero la hoja seleccionada no tiene la estructura V3. Columnas obligatorias ausentes: '+', '.join(missing),hoja=sheet.title,fila=1,columnas_faltantes=missing)
             # Lista permitida: las etiquetas nunca salen de este lector hacia inferencia/BD.
-            allowed = {'id_estudiante','anio','bimestre','escala','notas_vigesimales',*FEATURES}
-            return [{**{k:v for k,v in zip(headers,row) if k in allowed},'_fila':i}
-                    for i,row in enumerate(matrix[1:],2) if any(v is not None for v in row)]
+            allowed = {'id_estudiante','anio','bimestre','escala','notas_vigesimales','modo_demostracion',*FEATURES}
+            rows=[];blank=0
+            empty=lambda value:value is None or (isinstance(value,str) and not value.strip())
+            for i,row in enumerate(matrix,2):
+                if i>5001:
+                    raise ExcelImportError('XLSX_ROW_LIMIT','Máximo 5000 filas de datos por hoja.',hoja=sheet.title,fila=i)
+                if all(empty(v) for v in row):
+                    blank+=1
+                    continue
+                for column,value in enumerate(row):
+                    if not empty(value) and (column>=len(headers) or not headers[column]):
+                        raise ExcelImportError('XLSX_UNNAMED_COLUMN','XLSX válido, pero hay datos en una columna sin encabezado.',hoja=sheet.title,fila=i,columna=column+1)
+                rows.append({**{k:row[c] if c<len(row) else None for c,k in enumerate(headers) if k in allowed},'_fila':i})
+            if not rows:
+                raise ExcelImportError('XLSX_NO_RECORDS','XLSX válido con encabezados V3, pero sin registros para previsualizar.',hoja=sheet.title)
+            metadata={'hoja':sheet.title,'columnas':[name for name in named if name in allowed],'filas_vacias_omitidas':blank}
+            return (rows,metadata) if with_metadata else rows
         finally:
             book.close()
-    except ValueError:
+    except ExcelImportError:
         raise
+    except zipfile.BadZipFile:
+        raise ExcelImportError('XLSX_INVALID_CONTAINER','No se puede abrir el contenedor XLSX. Puede estar dañado, cifrado o tener una extensión incorrecta.') from None
+    except (ParseError,SyntaxError,EOFError):
+        raise ExcelImportError('XLSX_DAMAGED_XML','El contenido XML del XLSX está dañado o incompleto. Exporte una copia nueva desde Excel.') from None
     except Exception:
-        raise ValueError('Excel corrupto o no interpretable.') from None
+        raise ExcelImportError('XLSX_READER_ERROR','El lector no pudo interpretar este libro. No se puede concluir que esté corrupto; exporte una copia XLSX compatible o contacte con administración.') from None
 
 
 def validate(rows,ranges=None):
@@ -68,6 +108,10 @@ def validate(rows,ranges=None):
     for raw in rows:
         r={k:raw.get(k) for k in ['id_estudiante','anio','bimestre','escala',*FEATURES]}
         r['fila']=raw['_fila']; r['errores']=[]; r['faltantes']=[]
+        demo=str(raw.get('modo_demostracion') or '').strip().upper()
+        r['modo_demostracion']=demo in ('SI','SÍ','1','TRUE')
+        if demo not in ('','SI','SÍ','1','TRUE','NO','0','FALSE'):
+            r['errores'].append('modo_demostracion: use SI o NO.')
         if raw.get('notas_vigesimales') is not None:
             try:
                 grades=[normalize_grade(v.strip(),ranges) for v in str(raw['notas_vigesimales']).split(';')]
@@ -83,6 +127,10 @@ def validate(rows,ranges=None):
             if v is None or v=='':
                 r[col]=None; r['faltantes'].append(col); continue
             try:
+                if isinstance(v,str) and v.startswith('='):
+                    r['errores'].append(col+': contiene una fórmula. Importe valores calculados, no fórmulas.')
+                    r[col]=None
+                    continue
                 n=float(v)
                 if not math.isfinite(n) or not n.is_integer() or n<0:
                     raise ValueError()
