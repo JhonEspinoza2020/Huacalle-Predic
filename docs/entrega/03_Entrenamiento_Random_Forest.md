@@ -1,0 +1,9 @@
+# Entrenamiento reproducible de Random Forest
+
+Ejecutar con `.venv-v3/Scripts/python.exe backend-sidecar/ml_models/optimize_delivery.py --data ../private-data/entrega-2026-11-27/dataset_desercion_bimestral_ampliado-v2.xlsx --out ../private-data/entrega-resultados --base-model backend-sidecar/private/v3/model.joblib`. Se necesitan dependencias de `backend-sidecar/requirements-v3.lock.txt`; no se instala ni entrena al iniciar la aplicación.
+
+Se comparó el artefacto V3 existente y 18 configuraciones reajustadas: tres controles de ponderación (None, balanced, balanced_subsample) y 15 configuraciones de ParameterSampler, semilla 2026, un solo hilo por bosque. Se exploran 100/200/300/500 árboles; profundidad 3/5/8/12/None, splits 2/5/10, hojas 1/2/3/5, sqrt/log2, tres ponderaciones y bootstrap True/False. La búsqueda no es exhaustiva. No se aplicó SMOTE ni se duplicó ningún positivo de evaluación.
+
+Once características originales, en orden: grado, faltas_bimestre, faltas_acumuladas, faltas_consecutivas_max, dias_clase_registrados, tardanzas_acumuladas, competencias_AD/A/B/C, repitio_anio_anterior. `siagie/features.py` añade proporciones C, B+C, faltas/días y cantidad de ausentes exclusivamente del corte B1. No transforma categorías literales en una escala numérica exacta. Denominador cero o faltantes produce NaN; el imputador mediano con indicadores se ajusta solo en entrenamiento dentro del pipeline. No hay tendencias artificiales B1 ni días, notas o justificaciones inventadas.
+
+Los pipelines completos se guardan en el directorio privado, con hashes, parámetros y versiones. No son modelos operativos aprobados. Se conserva V3 porque los candidatos elegidos sin consultar 2025 no mejoraron su detección retrospectiva. Rollback: no hay sustitución que revertir; el manifiesto SHA-256 del artefacto operativo permanece igual. No instale un candidato cambiando su nombre: el worker exige el contrato V3 original.

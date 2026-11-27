@@ -1,0 +1,9 @@
+# Auditoría del dataset V2
+
+Fuente: `dataset_desercion_bimestral_ampliado-v2.xlsx`, ZIP autorizado del 27/11/2026. Hash y conteos en `metricas_agregadas.json`. Los originales no se modificaron. 218 filas estudiante-bimestre, 60 personas seudonimizadas, 64 estudiante-año; 10 positivos estudiante-año y 20 filas bimestrales positivas. Estas cantidades no equivalen entre sí ni prueban por sí solas 10 eventos independientes documentados.
+
+Años: 2023=78 filas, 2024=84, 2025=56. No hay duplicados exactos por ID/año/bimestre, inconsistencias de acumulados detectadas por el validador ni conflictos de etiqueta/mes entre periodos del mismo estudiante-año. Las once características predictoras no tienen vacíos. `mes_desercion` está ausente en 198 filas; no se convierte ese vacío en mes cero o continuidad. Hay dos valores ausentes de reincorporación posterior, que no se utilizan como predictores. Los 218 estados dicen Confirmado: se conserva el valor, sin atribuirle verificación documental independiente.
+
+No hay nombres, DNI, estado de matrícula ni constancias de traslado en el esquema. La repitencia previa es predictor, nunca etiqueta de abandono. No se puede verificar distinción entre traslado, abandono intraanual y no matrícula posterior sin evidencia institucional adicional. Los positivos B1 admitidos deben tener un mes conocido posterior al corte conservador de mayo. Los otros bimestres quedan fuera de este experimento para no mezclar horizontes ni observaciones posteriores al evento; se conservan en el archivo original.
+
+Los faltantes, exclusiones por fila y análisis individual de falsos negativos permanecen en `../private-data/entrega-resultados/audit_search.json`. No se exponen identificadores de casos en la documentación pública. Para seguimiento del evento real y de reincorporaciones se requiere mantener evidencia institucional privada: reincorporación no cambia retrospectivamente una etiqueta positiva.

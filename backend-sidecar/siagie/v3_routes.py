@@ -1,5 +1,6 @@
 import hashlib
 import json
+from datetime import datetime,timezone
 from uuid import uuid4
 from flask import Blueprint,jsonify,request,current_app,send_file
 from auth_guard import require_roles,get_current_user
@@ -75,7 +76,13 @@ def confirm(identifier):
                           (institution(),r['id_estudiante'],r['anio'],r['bimestre'])).fetchone()
             payload=store.dumps(r)
             if old and old['payload']==payload: continue
+            if old:
+                previous=json.loads(old['payload'])
+                previous.pop('analizado_en',None)
+                if previous==r: continue
             if old and not reason: raise ValueError('Justifique la actualización de registros existentes.')
+            r['analizado_en']=datetime.now(timezone.utc).isoformat()
+            payload=store.dumps(r)
             history=json.loads(old['history']) if old else []
             history.append({'actor':user['id'],'import_id':identifier,'reason':reason or 'Importación inicial','payload':r})
             c.execute('''INSERT INTO siagie_v3_records(institution,pseudonym,year,period,section_id,payload,history,import_id)

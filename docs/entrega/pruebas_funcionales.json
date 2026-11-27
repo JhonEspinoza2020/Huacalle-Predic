@@ -1,0 +1,142 @@
+[
+  {
+    "id": "PF-01",
+    "objective": "Inicio de sesión",
+    "data": "Fixtures sintéticos solo en base temporal, artefacto RF original real",
+    "procedure": "POST login y acceso autenticado",
+    "expected": "200 y token",
+    "observed": 200,
+    "status": "aprobado"
+  },
+  {
+    "id": "PF-02",
+    "objective": "Importación",
+    "data": "Fixtures sintéticos solo en base temporal, artefacto RF original real",
+    "procedure": "POST XLSX preview",
+    "expected": "Una fila válida",
+    "observed": 200,
+    "status": "aprobado"
+  },
+  {
+    "id": "PF-03",
+    "objective": "Validación",
+    "data": "Fixtures sintéticos solo en base temporal, artefacto RF original real",
+    "procedure": "Duplicado, vacío y faltas mayores que días",
+    "expected": "Error, faltante, error",
+    "observed": {
+      "duplicate_errors": 1,
+      "missing": [
+        "tardanzas_acumuladas"
+      ],
+      "invalid_absences": 1
+    },
+    "status": "aprobado"
+  },
+  {
+    "id": "PF-04",
+    "objective": "Procesamiento",
+    "data": "Fixtures sintéticos solo en base temporal, artefacto RF original real",
+    "procedure": "Confirmación y conteos preservados",
+    "expected": "10 competencias A y cero faltas documentadas",
+    "observed": 10,
+    "status": "aprobado"
+  },
+  {
+    "id": "PF-05",
+    "objective": "RF real",
+    "data": "Fixtures sintéticos solo en base temporal, artefacto RF original real",
+    "procedure": "Worker aislado sobre observación completa",
+    "expected": "Score finito 0..1",
+    "observed": {
+      "clasificacion": "CONTINUIDAD",
+      "disponible": true,
+      "puntuacion": 0.3296611435537077,
+      "umbral": 0.4,
+      "version": "V3-B1"
+    },
+    "status": "aprobado"
+  },
+  {
+    "id": "PF-06",
+    "objective": "Alertas",
+    "data": "Fixtures sintéticos solo en base temporal, artefacto RF original real",
+    "procedure": "Importar tres observaciones B2, reglas separadas de RF B1",
+    "expected": "BAJO, MEDIO, ALTO",
+    "observed": [
+      "BAJO",
+      "MEDIO",
+      "ALTO"
+    ],
+    "status": "aprobado"
+  },
+  {
+    "id": "PF-07",
+    "objective": "Explicación",
+    "data": "Fixtures sintéticos solo en base temporal, artefacto RF original real",
+    "procedure": "Consultar motivos y origen en API",
+    "expected": "ALTO con motivos y origen",
+    "observed": [
+      [
+        "Competencias en C por encima del umbral.",
+        "Inasistencias prolongadas según porcentaje o secuencia registrada."
+      ]
+    ],
+    "status": "aprobado"
+  },
+  {
+    "id": "PF-08",
+    "objective": "Reporte",
+    "data": "Fixtures sintéticos solo en base temporal, artefacto RF original real",
+    "procedure": "GET CSV autenticado",
+    "expected": "200 con datos",
+    "observed": {
+      "http": 200,
+      "bytes": 545,
+      "ms": 15.358699999978853
+    },
+    "status": "aprobado"
+  },
+  {
+    "id": "PF-09",
+    "objective": "Offline",
+    "data": "Fixtures sintéticos solo en base temporal, artefacto RF original real",
+    "procedure": "Todos los PF ejecutados con sockets bloqueados; prueba física requiere test_physical_offline.ps1 en sesión administradora",
+    "expected": "Flujo real con conectividad física deshabilitada",
+    "observed": {
+      "elapsed_s": 7.716928300000291,
+      "external_sockets_blocked": true,
+      "physical_disconnect_verified": true
+    },
+    "status": "aprobado"
+  },
+  {
+    "id": "PF-10",
+    "objective": "Persistencia",
+    "data": "Fixtures sintéticos solo en base temporal, artefacto RF original real",
+    "procedure": "Arrancar Flask en un proceso Python nuevo sobre el mismo SQLite",
+    "expected": "4 registros conservados",
+    "observed": 4,
+    "status": "aprobado"
+  },
+  {
+    "id": "PF-11",
+    "objective": "Seguridad",
+    "data": "Fixtures sintéticos solo en base temporal, artefacto RF original real",
+    "procedure": "GET sin token",
+    "expected": "401",
+    "observed": 401,
+    "status": "aprobado"
+  },
+  {
+    "id": "PF-12",
+    "objective": "Recuperación",
+    "data": "Fixtures sintéticos solo en base temporal, artefacto RF original real",
+    "procedure": "XLSX corrupto seguido de consulta válida",
+    "expected": "400 controlado y servicio disponible",
+    "observed": {
+      "bad": 400,
+      "healthy": 200
+    },
+    "status": "aprobado"
+  }
+]

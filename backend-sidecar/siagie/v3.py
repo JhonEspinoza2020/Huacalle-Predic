@@ -18,14 +18,14 @@ RANGES = [(0,10,'C'),(11,14,'B'),(15,17,'A'),(18,20,'AD')]
 
 def normalize_grade(value, ranges=None):
     if str(value).upper() in ('AD','A','B','C'):
-        return {'original':value,'escala':'literal','categoria':str(value).upper()}
+        return {'original':value,'escala':'literal','categoria':str(value).upper(),'version_normalizacion':'literal-v1'}
     n = float(value)
     if not math.isfinite(n) or not 0 <= n <= 20 or not n.is_integer():
         raise ValueError('Nota vigesimal entera entre 0 y 20 requerida.')
     matches = [label for low, high, label in (ranges or RANGES) if low <= n <= high]
     if len(matches) != 1:
         raise ValueError('Rangos de escala ambiguos o incompletos.')
-    return {'original':value,'escala':'vigesimal_provisional','categoria':matches[0]}
+    return {'original':value,'escala':'vigesimal_provisional','categoria':matches[0],'version_normalizacion':'rangos-provisionales-v1'}
 
 
 def read_excel(data):
@@ -172,4 +172,14 @@ def evaluate(rows,config=None):
                 if score>=.4: result['nivel_final']='ALTO'
         except ValueError as e:
             for index in indices: results[index]['rf']['motivo']=str(e)
+    for result in results:
+        model_alert=result['rf'].get('clasificacion')=='ALERTA'
+        rule_alert=result['reglas']['nivel'] in ('ALTO','MEDIO')
+        result['origen_alerta']='ambos' if model_alert and rule_alert else 'modelo' if model_alert else 'reglas' if rule_alert else 'ninguno'
+        result['version_reglas']='seguimiento-bimestral-v1'
+        result['score_random_forest']=result['rf'].get('puntuacion')
+        result['prediccion_random_forest']=result['rf'].get('clasificacion')
+        result['alerta_reglas']=result['reglas']['nivel']
+        result['alerta_final']=result['nivel_final']
+        result['motivos_alerta']=result['reglas']['motivos']+(['Puntuación RF supera el umbral experimental.'] if model_alert else [])
     return results

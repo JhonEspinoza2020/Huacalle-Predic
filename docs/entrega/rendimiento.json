@@ -1,0 +1,49 @@
+{
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+    "logical_cpus": 20,
+    "os": "Windows-11-10.0.26200-SP0",
+    "architecture": "AMD64"
+  },
+  "records_B1": 64,
+  "repetitions": 5,
+  "offline_sockets_blocked": true,
+  "timings": {
+    "load_model": {
+      "mean_ms": 74.58676000001105,
+      "median_ms": 79.27840000002107,
+      "max_ms": 79.73509999999351
+    },
+    "preprocess_excel": {
+      "mean_ms": 96.8968600000153,
+      "median_ms": 94.24650000005386,
+      "max_ms": 112.44199999998727
+    },
+    "inference_one": {
+      "mean_ms": 35.52027999996881,
+      "median_ms": 35.38690000004863,
+      "max_ms": 40.511499999979605
+    },
+    "inference_batch": {
+      "mean_ms": 37.023580000004586,
+      "median_ms": 36.31900000004862,
+      "max_ms": 43.570100000010825
+    },
+    "subprocess_batch": {
+      "mean_ms": 2671.2107000000287,
+      "median_ms": 2665.786500000081,
+      "max_ms": 2768.3788000000504
+    },
+    "csv_report": {
+      "mean_ms": 0.15183999998953368,
+      "median_ms": 0.14950000002045272,
+      "max_ms": 0.18019999993157398
+    }
+  },
+  "memory": {
+    "working_set_mib": 118.0078125,
+    "peak_working_set_mib": 118.296875,
+    "scope": "Proceso benchmark; no suma el proceso worker Flask."
+  },
+  "note": "CSV: serialización en memoria; no incluye escritura de disco ni exportación HTTP. Carga fría de intérprete incluida solo en subprocess_batch."
+}

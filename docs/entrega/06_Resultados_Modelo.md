@@ -1,0 +1,9 @@
+# Resultados reales y análisis de errores
+
+En el Excel V2 ampliado, el artefacto V3 a .40 obtiene en 2025: TP=1, FN=0, FP=8, TN=10; matriz [[10,8],[0,1]], 19 personas, un abandono positivo. Recall=1; precisión=.111111; F1=.20; accuracy=.578947; balanced accuracy=.777778; especificidad=.555556; ROC-AUC=.777778; Average Precision=.20. Nueve alertas, ocho falsas: FDR=.888889 y FPR=.444444. Estas cifras difieren de la muestra anterior de seis personas: no se deben intercambiar.
+
+En un test con un solo positivo, recall solo puede ser 0 o 1. No es evidencia suficiente de sensibilidad futura. Los escenarios elegidos en 2024 perdieron ese positivo en 2025. Matrices y métricas completas RF e híbrido, por escenario y partición, están en `metricas_agregadas.json`. Los resultados de entrenamiento no se presentan como prueba independiente.
+
+Cada candidato tiene su análisis de falso negativo privado: ID seudonimizado, año/grado, corte, características disponibles, faltantes, puntuación, umbral, clasificación esperada y resultado confirmado. No se publican esos registros. La explicación es descriptiva de un patrón no aprendido en una muestra pequeña; no se atribuyen causas a notas o asistencia ni a importancias del bosque.
+
+El híbrido V3 operativo obtiene TP=1, FN=0, FP=10, TN=8; recall=1, precisión=.090909, F1=.166667, once alertas. Añade dos falsas alarmas respecto al RF solo en esta muestra; no mejora su detección. Las reglas solas con ALTO positivo dan TP=0, FN=1, FP=4, TN=14. No se oculta este empeoramiento de precisión. Se evalúa el híbrido con ALTO como clase positiva por separado, manteniendo RF y reglas sin sumar probabilidades. Las reglas conservan ALTO con rendimiento bajo e inasistencia prolongada incluso si RF indica continuidad. MEDIO no se contabiliza automáticamente como abandono predicho. No se usa una métrica de reglas como si fuese de RF.

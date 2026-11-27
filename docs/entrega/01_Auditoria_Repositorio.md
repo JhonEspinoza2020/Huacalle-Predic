@@ -1,0 +1,9 @@
+# Auditoría de la versión de entrega
+
+Rama `codex/entrega-diciembre-2026`, 27 de noviembre de 2026. Se mantienen React/Vite, Flask, SQLite y Tauri; no se creó otra aplicación. `src/V3Panel.jsx` consume `/api/siagie/v3`, cuyos registros son seudonimizados. El importador tradicional continúa separado en `siagie/parser.py` y sus reportes Excel/PDF se conservan. El modelo operativo original está en `backend-sidecar/private/v3/model.joblib`; utiliza sklearn 1.8.0 en `.venv-v3`, separado del backend 1.5.2. El dataset, modelos candidatos y originales no se versionan.
+
+Implementado y comprobado: autenticación, importación Excel con preview y confirmación, validación, inferencia V3 real, reglas alto/medio/bajo, motivos, alcance por sección, reporte CSV, persistencia entre procesos y recuperación de archivos corruptos. Evidencia PF-01..12 (12 aprobadas, incluyendo desconexión física) en `pruebas_funcionales.json` y prueba de navegador con bloqueo de solicitudes externas. La existencia del código no se usa como prueba de aprobación.
+
+Parcialmente implementado: RF temprano solo B1, compatibilidad de escala vigesimal solo para reglas, funcionamiento offline verificado con sockets y solicitudes externas bloqueados. No verificable todavía: validación prospectiva independiente, evidencia documental individual de cada etiqueta Confirmado y todos los diseños PDF SIAGIE oficiales. No implementado en esta entrega: instalador nativo autónomo; la versión web local compilada evita introducir un empaquetado complejo.
+
+Correcciones: se retiraron del login credenciales de demostración que no correspondían a la base real. Se añadieron fecha y origen de alerta, versiones de reglas/normalización y alias explícitos de score/predicción/reglas/final, preservando el contrato anterior. La fecha se conserva al reimportar iguales valores. Los candidatos no se promocionaron automáticamente al perder el positivo retrospectivo.

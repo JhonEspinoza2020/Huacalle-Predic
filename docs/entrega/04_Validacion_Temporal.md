@@ -1,0 +1,9 @@
+# Validación temporal y control de fuga
+
+Unidad de análisis del experimento: estudiante-año en B1; fecha de corte conservadora no posterior a mayo, pendiente de confirmar calendarios exactos institucionales. Horizonte: abandono confirmado posterior al corte dentro del año, según etiqueta y mes suministrados. No se mezcla con el objetivo anual antiguo de no continuidad al siguiente año. Negativo significa únicamente etiqueta confirmada 0 del archivo; no se deduce de una celda vacía.
+
+Se reserva primero 2025: 19 personas, un positivo. Entrenamiento 2023 sin personas del conjunto reservado: 22, cinco positivos. Validación 2024 excluye tanto personas de entrenamiento como reservadas: 19, dos positivos. Las tres particiones son disjuntas por persona. La generalización examinada es a nuevas personas de una cohorte posterior, no a periodos posteriores de alumnos conocidos. Antes de evaluar escenarios se congela la selección usando solo 2024; se reentrena con 43 observaciones 2023–2024 sin personas de 2025, siete positivas.
+
+Los resultados 2025 YA se habían examinado: esta evaluación es retrospectiva y exploratoria. No es validación externa, ni una prueba final ciega. No hay conjunto final independiente nuevo. Mes de abandono, reincorporación, estado futuro y objetivo no entran en las características. El lector de inferencia elimina estas columnas antes de enviarlas a RF. No se usa partición aleatoria de filas bimestrales.
+
+El cambio de lector del experimento V3 anterior ya estaba documentado. Este experimento V2 usa el Excel nuevo sin sustituir etiquetas ni reconstruir identidades. La comparación con el artefacto V3 existente es descriptiva: tampoco lo convierte en una validación independiente. Para una afirmación prospectiva se requiere una cohorte aún no examinada, calendario de corte y resultados individuales verificados.

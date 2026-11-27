@@ -1,5 +1,7 @@
 # PredictEdu / Edge-PRIDE
 
+Entrega del 2 de diciembre: [auditoría y evidencias](docs/entrega/01_Auditoria_Repositorio.md), [resultados auténticos de optimización](docs/entrega/06_Resultados_Modelo.md) y [manual de demostración local](docs/entrega/09_Manual_Demostracion.md). Se conserva V3 experimental; los candidatos no se promovieron al perder el positivo de la evaluación retrospectiva.
+
 La integración experimental [Random Forest V3](docs/v3/06_MANUAL_USUARIO.md) incluye importación Excel bimestral, inferencia local aislada, alertas híbridas y [métricas reproducidas](docs/v3/05_PRUEBAS_Y_METRICAS.md). Para instalar el artefacto privado y ejecutar sin internet consulte [la arquitectura y los comandos](docs/v3/03_ARQUITECTURA_EDGE_COMPUTING.md).
 
 Sistema de predicción de **riesgo de deserción escolar** para la I.E.I. N° 32857 — Huacalle.
