@@ -1,0 +1,847 @@
+{
+  "dataset_id": "3741eba83122103e570765cb87a4bd14290c0e30abd0f9b733d56d2783b22191",
+  "source_sha256": "7cf70ba7393d310c027b3fdeee0cdfaa071768a41a804c244df0b347415ce082",
+  "identities": {
+    "DEMO_001": {
+      "nombre": "Lucía Renata Quispe Sánchez",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_002": {
+      "nombre": "Mateo Emilia García Condori",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_003": {
+      "nombre": "Valeria Luis Pérez Ramos",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_004": {
+      "nombre": "Diego Noelia Vega López",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_005": {
+      "nombre": "Daniela Juan Díaz Morales",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_006": {
+      "nombre": "Camila Daniela Castro Torres",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_007": {
+      "nombre": "Gabriel Bruno Condori Mendoza",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_008": {
+      "nombre": "Ana Fernanda Morales Ortiz",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_009": {
+      "nombre": "Joaquín Samuel Ortiz Flores",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_010": {
+      "nombre": "Renata Luz Cruz Poma",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_011": {
+      "nombre": "Ariana Joel Quispe Cruz",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_012": {
+      "nombre": "Bruno Gabriel García Ramírez",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_013": {
+      "nombre": "Mariana Sebastián Pérez Gutiérrez",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_014": {
+      "nombre": "Sebastián Paola Vega Quispe",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_015": {
+      "nombre": "Sofía Pedro Díaz Cárdenas",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_016": {
+      "nombre": "Iván Maribel Castro Chávez",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_017": {
+      "nombre": "Emilia Mateo Condori García",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_018": {
+      "nombre": "Thiago Joaquín Morales Salazar",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_019": {
+      "nombre": "Fernanda Iván Ortiz Aguilar",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_020": {
+      "nombre": "Andrés Micaela Cruz Pérez",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_021": {
+      "nombre": "Paola Hugo Quispe Reyes",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_022": {
+      "nombre": "Nicolás Kiara García Campos",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_023": {
+      "nombre": "Micaela Diego Pérez Vega",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_024": {
+      "nombre": "Luis Ariana Vega Espinoza",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_025": {
+      "nombre": "Elena Thiago Díaz Rojas",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_026": {
+      "nombre": "Samuel Elena Castro Díaz",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_027": {
+      "nombre": "Flor Álvaro Condori Palomino",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_028": {
+      "nombre": "Pedro Alison Morales Huamán",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_029": {
+      "nombre": "Sara Camila Ortiz Castro",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_030": {
+      "nombre": "Hugo Mariana Cruz Vásquez",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_031": {
+      "nombre": "Noelia Andrés Quispe Sánchez",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_032": {
+      "nombre": "Álvaro Flor García Condori",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_033": {
+      "nombre": "Luz Cristian Pérez Ramos",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_034": {
+      "nombre": "Cristian Lucía Vega López",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_035": {
+      "nombre": "Maribel Ana Díaz Morales",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_036": {
+      "nombre": "Kevin Sofía Castro Torres",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_037": {
+      "nombre": "Kiara Nicolás Condori Mendoza",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_038": {
+      "nombre": "Juan Sara Morales Ortiz",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_039": {
+      "nombre": "Alison Kevin Ortiz Flores",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_040": {
+      "nombre": "Joel Valeria Cruz Poma",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_041": {
+      "nombre": "Lucía Renata Quispe Cruz",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_042": {
+      "nombre": "Mateo Emilia García Ramírez",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_043": {
+      "nombre": "Valeria Luis Pérez Gutiérrez",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_044": {
+      "nombre": "Diego Noelia Vega Quispe",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_045": {
+      "nombre": "Daniela Juan Díaz Cárdenas",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_046": {
+      "nombre": "Camila Daniela Castro Chávez",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_047": {
+      "nombre": "Gabriel Bruno Condori García",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_048": {
+      "nombre": "Ana Fernanda Morales Salazar",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_049": {
+      "nombre": "Joaquín Samuel Ortiz Aguilar",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_050": {
+      "nombre": "Renata Luz Cruz Pérez",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_051": {
+      "nombre": "Ariana Joel Quispe Reyes",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_052": {
+      "nombre": "Bruno Gabriel García Campos",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_053": {
+      "nombre": "Mariana Sebastián Pérez Vega",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_054": {
+      "nombre": "Sebastián Paola Vega Espinoza",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_055": {
+      "nombre": "Sofía Pedro Díaz Rojas",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_056": {
+      "nombre": "Iván Maribel Castro Díaz",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_057": {
+      "nombre": "Emilia Mateo Condori Palomino",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_058": {
+      "nombre": "Thiago Joaquín Morales Huamán",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_059": {
+      "nombre": "Fernanda Iván Ortiz Castro",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_060": {
+      "nombre": "Andrés Micaela Cruz Vásquez",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_061": {
+      "nombre": "Paola Hugo Quispe Sánchez",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_062": {
+      "nombre": "Nicolás Kiara García Condori",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_063": {
+      "nombre": "Micaela Diego Pérez Ramos",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_064": {
+      "nombre": "Luis Ariana Vega López",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_065": {
+      "nombre": "Elena Thiago Díaz Morales",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_066": {
+      "nombre": "Samuel Elena Castro Torres",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_067": {
+      "nombre": "Flor Álvaro Condori Mendoza",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_068": {
+      "nombre": "Pedro Alison Morales Ortiz",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_069": {
+      "nombre": "Sara Camila Ortiz Flores",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_070": {
+      "nombre": "Hugo Mariana Cruz Poma",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_071": {
+      "nombre": "Noelia Andrés Quispe Cruz",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_072": {
+      "nombre": "Álvaro Flor García Ramírez",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_073": {
+      "nombre": "Luz Cristian Pérez Gutiérrez",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_074": {
+      "nombre": "Cristian Lucía Vega Quispe",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_075": {
+      "nombre": "Maribel Ana Díaz Cárdenas",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_076": {
+      "nombre": "Kevin Sofía Castro Chávez",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_077": {
+      "nombre": "Kiara Nicolás Condori García",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_078": {
+      "nombre": "Juan Sara Morales Salazar",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_079": {
+      "nombre": "Alison Kevin Ortiz Aguilar",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_080": {
+      "nombre": "Joel Valeria Cruz Pérez",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_081": {
+      "nombre": "Lucía Renata Quispe Reyes",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_082": {
+      "nombre": "Mateo Emilia García Campos",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_083": {
+      "nombre": "Valeria Luis Pérez Vega",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_084": {
+      "nombre": "Diego Noelia Vega Espinoza",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_085": {
+      "nombre": "Daniela Juan Díaz Rojas",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_086": {
+      "nombre": "Camila Daniela Castro Díaz",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_087": {
+      "nombre": "Gabriel Bruno Condori Palomino",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_088": {
+      "nombre": "Ana Fernanda Morales Huamán",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_089": {
+      "nombre": "Joaquín Samuel Ortiz Castro",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_090": {
+      "nombre": "Renata Luz Cruz Vásquez",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_091": {
+      "nombre": "Ariana Joel Quispe Sánchez",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_092": {
+      "nombre": "Bruno Gabriel García Condori",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_093": {
+      "nombre": "Mariana Sebastián Pérez Ramos",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_094": {
+      "nombre": "Sebastián Paola Vega López",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_095": {
+      "nombre": "Sofía Pedro Díaz Morales",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_096": {
+      "nombre": "Iván Maribel Castro Torres",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_097": {
+      "nombre": "Emilia Mateo Condori Mendoza",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_098": {
+      "nombre": "Thiago Joaquín Morales Ortiz",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_099": {
+      "nombre": "Fernanda Iván Ortiz Flores",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_100": {
+      "nombre": "Andrés Micaela Cruz Poma",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_101": {
+      "nombre": "Paola Hugo Quispe Cruz",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_102": {
+      "nombre": "Nicolás Kiara García Ramírez",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_103": {
+      "nombre": "Micaela Diego Pérez Gutiérrez",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_104": {
+      "nombre": "Luis Ariana Vega Quispe",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_105": {
+      "nombre": "Elena Thiago Díaz Cárdenas",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_106": {
+      "nombre": "Samuel Elena Castro Chávez",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_107": {
+      "nombre": "Flor Álvaro Condori García",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_108": {
+      "nombre": "Pedro Alison Morales Salazar",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_109": {
+      "nombre": "Sara Camila Ortiz Aguilar",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_110": {
+      "nombre": "Hugo Mariana Cruz Pérez",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_111": {
+      "nombre": "Noelia Andrés Quispe Reyes",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_112": {
+      "nombre": "Álvaro Flor García Campos",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_113": {
+      "nombre": "Luz Cristian Pérez Vega",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_114": {
+      "nombre": "Cristian Lucía Vega Espinoza",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_115": {
+      "nombre": "Maribel Ana Díaz Rojas",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_116": {
+      "nombre": "Kevin Sofía Castro Díaz",
+      "grado": 1,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_117": {
+      "nombre": "Kiara Nicolás Condori Palomino",
+      "grado": 2,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_118": {
+      "nombre": "Juan Sara Morales Huamán",
+      "grado": 3,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_119": {
+      "nombre": "Alison Kevin Ortiz Castro",
+      "grado": 4,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    },
+    "DEMO_120": {
+      "nombre": "Joel Valeria Cruz Vásquez",
+      "grado": 5,
+      "seccion": "A",
+      "anio": 2026,
+      "ficticia": true
+    }
+  },
+  "provenance": "Nombres ficticios de la hoja Identidades_DEMO aportada por el usuario."
+}

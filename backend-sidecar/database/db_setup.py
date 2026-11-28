@@ -2,7 +2,7 @@ import os
 import sqlite3
 from datetime import date
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 DB_FILENAME = "colegio.db"
 
 
@@ -748,6 +748,8 @@ def setup_database(seed: bool = True) -> str:
     cursor.executescript(SCHEMA)
     from siagie.v3_routes import SCHEMA as V3_SCHEMA
     cursor.executescript(V3_SCHEMA)
+    from siagie.followup_store import migrate as migrate_followups
+    migrate_followups(cursor)
     _migrate_legacy_estudiantes(cursor)
     _repair_broken_estudiantes_foreign_keys(cursor)
 

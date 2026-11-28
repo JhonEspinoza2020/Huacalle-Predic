@@ -74,6 +74,7 @@ function formatTurno(turno) {
 
 export default function AdminApp({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState("panel");
+  useEffect(()=>{const go=e=>setActiveTab(e.detail==='resumen'?'panel':e.detail);window.addEventListener('huacalle-navigate',go);return()=>window.removeEventListener('huacalle-navigate',go);},[]);
   const [cargas, setCargas] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [docentes, setDocentes] = useState([]);
@@ -159,7 +160,7 @@ export default function AdminApp({ user, onLogout }) {
   }, [activeTab, loadMantenimiento]);
 
   useEffect(() => {
-    if (activeTab !== "panel") return;
+    if (activeTab !== "indicadores") return;
     loadIndicadores().catch(() => {
       setError("No se pudieron cargar los indicadores.");
     });
@@ -279,9 +280,9 @@ export default function AdminApp({ user, onLogout }) {
         <header className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-amber-900/40 bg-gradient-to-br from-zinc-900 to-zinc-950 p-4 shadow-xl shadow-black/30 md:flex-row md:items-start">
           <div>
             <p className="text-sm text-amber-200/80">Modo administración</p>
-            <h1 className="mt-1 text-2xl font-semibold text-white">PredictEdu Admin</h1>
+            <h1 className="mt-1 text-2xl font-semibold text-white">Huacalle-Predic</h1>
             <p className="mt-2 text-sm text-zinc-400">
-              Gestión institucional: personal docente, secciones, usuarios y cargas SIAGIE.
+              Gestión escolar
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs text-amber-100">
@@ -325,7 +326,7 @@ export default function AdminApp({ user, onLogout }) {
 
         <div className="workspace-utilities" onClick={e=>{if(e.target.closest('button'))e.currentTarget.querySelectorAll('details').forEach(d=>d.open=false);}} onKeyDown={e=>{if(e.key==='Escape')e.currentTarget.querySelectorAll('details').forEach(d=>d.open=false);}}>
           <details><summary>Administración</summary><div>{[['docentes','Docentes'],['secciones','Secciones'],['usuarios','Usuarios'],['registro','Registro institucional'],['siagie','Historial de cargas'],['mantenimiento','Configuración escolar'],['gestion','Gestión institucional']].map(([key,label])=><button key={key} onClick={()=>setActiveTab(key)}>{label}</button>)}</div></details>
-          <details><summary>Herramientas</summary><div><button onClick={()=>setActiveTab('manual')}>Evaluación manual</button></div></details>
+          <details><summary>Herramientas</summary><div><button onClick={()=>setActiveTab('manual')}>Evaluación manual</button><button onClick={()=>setActiveTab('technical')}>Detalles técnicos</button><button onClick={()=>setActiveTab('indicadores')}>Indicadores anteriores</button></div></details>
         </div>
         <WorkspaceNav active={activeTab==='panel'?'resumen':activeTab} onNavigate={tab=>setActiveTab(tab==='resumen'?'panel':tab)}/>
         {['seguimiento','manual','registro'].includes(activeTab)&&<DocenteApp key={activeTab} user={user} onLogout={onLogout} embedded initialTab={activeTab}/>}
@@ -334,6 +335,7 @@ export default function AdminApp({ user, onLogout }) {
         {activeTab === 'panel' && <V3Panel mode="summary" />}
         {activeTab === 'estudiantes' && <V3Panel mode="students" />}
         {activeTab === 'alertas' && <V3Panel mode="alerts" />}
+        {activeTab==='technical'&&<V3Panel mode="technical"/>}
 
         {loading ? (
           <p className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 text-sm text-zinc-400">
@@ -568,8 +570,8 @@ export default function AdminApp({ user, onLogout }) {
               </section>
             )}
 
-            {activeTab === "panel" && (
-              <details className="secondary-indicators"><summary>Indicadores mensuales de seguimiento</summary>
+            {activeTab === "indicadores" && (
+              <details open className="secondary-indicators"><summary>Indicadores mensuales de seguimiento</summary>
               <IndicadoresPanel
                 anio={indicadorAnio}
                 mes={indicadorMes}

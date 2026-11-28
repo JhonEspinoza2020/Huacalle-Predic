@@ -386,6 +386,7 @@ function filterStudentsForEnroll(students, riskFilter, searchTerm, inscribedIds)
 
 export default function DocenteApp({ user, onLogout, embedded=false, initialTab="resumen" }) {
   const [activeTab, setActiveTab] = useState(initialTab);
+  useEffect(()=>{const go=e=>setActiveTab(e.detail);window.addEventListener('huacalle-navigate',go);return()=>window.removeEventListener('huacalle-navigate',go);},[]);
   const [formData, setFormData] = useState(initialForm);
   const [showCompetenciasOpcionales, setShowCompetenciasOpcionales] = useState(false);
   const [stats, setStats] = useState(initialStats);
@@ -713,7 +714,7 @@ export default function DocenteApp({ user, onLogout, embedded=false, initialTab=
   }, [pendingDerivacion]);
 
   useEffect(() => {
-    if (activeTab !== "resumen") return;
+    if (activeTab !== "indicadores") return;
     loadIndicadores().catch(() => {
       setError("No se pudieron cargar los indicadores.");
     });
@@ -1695,7 +1696,7 @@ export default function DocenteApp({ user, onLogout, embedded=false, initialTab=
       <section className="mx-auto max-w-7xl">
         {!embedded && <header className="mb-4 flex flex-col justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 shadow-lg shadow-black/20 sm:flex-row sm:items-center">
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold text-white sm:text-3xl">PredictEdu</h1>
+            <h1 className="text-2xl font-semibold text-white sm:text-3xl">Huacalle-Predic</h1>
             <p className="mt-0.5 truncate text-sm text-zinc-400">
               {user.nombre_completo || user.username}
               {seccionResumenLabel ? ` · ${seccionResumenLabel}` : ""}
@@ -1711,15 +1712,7 @@ export default function DocenteApp({ user, onLogout, embedded=false, initialTab=
               <IconLogout />
               Cerrar sesión
             </button>
-            <button
-              type="button"
-              onClick={handleUploadButtonClick}
-              disabled={uploading}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm font-medium text-zinc-100 transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              <IconUpload />
-              {uploading ? "Procesando SIAGIE..." : "Cargar SIAGIE"}
-            </button>
+
           </div>
           <input
             ref={fileInputRef}
@@ -1733,7 +1726,7 @@ export default function DocenteApp({ user, onLogout, embedded=false, initialTab=
         {!embedded && <>
           <div className="workspace-utilities" onClick={e=>{if(e.target.closest('button'))e.currentTarget.querySelectorAll('details').forEach(d=>d.open=false);}} onKeyDown={e=>{if(e.key==='Escape')e.currentTarget.querySelectorAll('details').forEach(d=>d.open=false);}}>
             <details><summary>Configuración</summary><div><button onClick={()=>setActiveTab('registro')}>Registro institucional</button></div></details>
-            <details><summary>Herramientas</summary><div><button onClick={()=>setActiveTab('manual')}>Evaluación manual</button></div></details>
+            <details><summary>Herramientas</summary><div><button onClick={()=>setActiveTab('manual')}>Evaluación manual</button><button onClick={()=>setActiveTab('technical')}>Detalles técnicos</button><button onClick={()=>setActiveTab('indicadores')}>Indicadores anteriores</button></div></details>
           </div>
           <WorkspaceNav active={activeTab} onNavigate={setActiveTab}/>
         </>}
@@ -1744,6 +1737,7 @@ export default function DocenteApp({ user, onLogout, embedded=false, initialTab=
         {activeTab === 'resumen' && <V3Panel mode="summary" />}
         {activeTab === 'estudiantes' && <V3Panel mode="students" />}
         {activeTab === 'alertas' && <V3Panel mode="alerts" />}
+        {activeTab==='technical'&&<V3Panel mode="technical"/>}
 
         {error && (
           <p className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
@@ -2620,8 +2614,8 @@ export default function DocenteApp({ user, onLogout, embedded=false, initialTab=
           />
         )}
 
-        {activeTab === "resumen" && (
-          <details className="secondary-indicators"><summary>Indicadores mensuales de seguimiento</summary>
+        {activeTab === "indicadores" && (
+          <details open className="secondary-indicators"><summary>Indicadores mensuales de seguimiento</summary>
           <IndicadoresPanel
             anio={indicadorAnio}
             mes={indicadorMes}

@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
+const api='http://127.0.0.1:5001',url='http://127.0.0.1:5179';
+const browser=await chromium.launch({headless:true,channel:'msedge'});
+await mkdir('tmp/course-ui',{recursive:true});
+try{
+ const ctx=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
+ await ctx.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
+ const page=await ctx.newPage();page.setDefaultTimeout(20000);const errors=[],deletions=[];
+ ctx.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{if(r.method()==='DELETE')deletions.push(r.url());});
+ await page.goto(url);await page.getByLabel('Usuario',{exact:true}).fill('admin');await page.getByLabel('Contraseña',{exact:true}).fill('admin2026');await page.getByRole('button',{name:'Iniciar sesión',exact:true}).click();
+ await page.getByRole('heading',{name:'Inicio',exact:true}).waitFor();
+ const nav=page.getByRole('navigation',{name:'Navegación principal',exact:true});
+ assert.deepEqual(await nav.getByRole('button').allTextContents(),['Inicio','Importar datos','Estudiantes','Alertas','Seguimiento']);
+ const top=await nav.getByRole('button').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().top));assert.ok(top.every(v=>Math.abs(v-top[0])<2));
+ assert.equal(await page.getByLabel('Datos mostrados').inputValue(),'demostracion');
+ const token=await page.evaluate(()=>localStorage.getItem('predictedu_token'));const headers={Authorization:`Bearer ${token}`};
+ const get=async path=>{const r=await page.request.get(api+path,{headers});assert.equal(r.status(),200,await r.text());return r.json();};
+ const dataPath='/api/siagie/v3/resultados?tipo_datos=demostracion',actionPath='/api/siagie/v3/seguimiento?tipo_datos=demostracion';
+ if(process.env.VERIFY_COURSE_RESTART){
+   const before=JSON.parse(await readFile('tmp/course-ui/before-restart.json','utf8'));
+   assert.deepEqual(await get(dataPath),before.records);assert.deepEqual(await get(actionPath),before.actions);
+   await page.getByRole('button',{name:'Estudiantes',exact:true}).click();
+   await page.getByText('Lucía Renata Quispe Sánchez',{exact:true}).waitFor();
+   await writeFile('tmp/course-ui/restart.json',JSON.stringify({status:'passed',students:120,namesAndScoresPreserved:true,actionsAndHistoryPreserved:true,coldFrontendAndBackend:true},null,2));
+   console.log('PASS: reinicio offline, 120 nombres, puntuaciones, estados e historial persistentes.');
+ }else{
+   await page.getByRole('button',{name:'Importar datos',exact:true}).first().click();
+   const importFile=async path=>{
+     await page.getByLabel('Excel bimestral V3').setInputFiles(path);
+     const preview=page.waitForResponse(r=>r.url().endsWith('/preview')&&r.request().method()==='POST');
+     await page.getByRole('button',{name:'Previsualizar',exact:true}).click();const r=await preview;assert.equal(r.status(),200);const body=await r.json();assert.equal(body.total,120);assert.equal(body.errores,0);assert.equal(body.identidades,120);
+     assert.equal(await page.getByRole('button',{name:'Confirmar importación',exact:true}).isEnabled(),true);
+     const confirm=page.waitForResponse(r=>r.url().endsWith('/confirm'));
+     await page.getByRole('button',{name:'Confirmar importación',exact:true}).click();assert.equal((await confirm).status(),200);
+     await page.getByText('120 registros importados y analizados.',{exact:true}).waitFor();
+   };
+   await importFile('backend-sidecar/resources/demo120/Dataset_Simulado_120.xlsx');
+   const first=await get(dataPath);assert.equal(first.total,120);assert.equal(first.conteos.identificadores_unicos,120);assert.ok(first.registros.every(r=>r.rf.disponible&&r.rf.version==='RF-DEMO-120-B1'&&r.identidad.nombre));
+   await importFile('backend-sidecar/resources/demo120/Dataset_Simulado_120.csv');assert.deepEqual(await get(dataPath),first);
+   await importFile('tmp/course120.zip');assert.deepEqual(await get(dataPath),first);
+   await page.getByRole('button',{name:'Ver estudiantes',exact:true}).click();await page.getByRole('heading',{name:'Estudiantes',exact:true}).waitFor();
+   await page.getByText('Lucía Renata Quispe Sánchez',{exact:true}).waitFor();assert.equal(await page.locator('.academic-table tbody tr').count(),120);
+   await page.getByLabel('Buscar estudiante').fill('Lucía Renata Quispe Sánchez');assert.equal(await page.locator('.academic-table tbody tr').count(),1);
+   await page.getByRole('button',{name:'Ver perfil de DEMO_001',exact:true}).click();
+   await page.getByRole('heading',{name:'Lucía Renata Quispe Sánchez',exact:true}).waitFor();
+   await page.getByText('Detalles del análisis',{exact:true}).click();await page.getByText('Modelo RF-DEMO-120-B1',{exact:false}).waitFor();
+   await page.getByLabel('Nota de seguimiento').fill('Orientación académica para Lucía. Seguimiento programado.');await page.getByLabel('Responsable',{exact:true}).fill('Docente de demostración');await page.getByLabel('Fecha de acción').fill('2026-11-28');
+   const save=page.waitForResponse(r=>r.url().endsWith('/seguimiento')&&r.request().method()==='POST');await page.getByRole('button',{name:'Guardar acción',exact:true}).click();assert.equal((await save).status(),201);await page.getByText('Acción guardada.',{exact:true}).waitFor();
+   await page.getByRole('button',{name:'Seguimiento',exact:true}).click();await page.getByRole('heading',{name:'Seguimiento',exact:true}).waitFor();
+   const actions=await get(actionPath);assert.equal(actions.total,1);assert.equal(actions.acciones[0].estado,'pendiente');
+   await page.getByRole('button',{name:`Actualizar acción ${actions.acciones[0].id}`,exact:true}).click();
+   await page.getByLabel('Estado de acción').selectOption('realizado');await page.getByLabel('Nota de seguimiento').fill('Orientación realizada: conversación académica de demostración.');
+   const patch=page.waitForResponse(r=>r.url().includes('/seguimiento/')&&r.request().method()==='PATCH');await page.getByRole('button',{name:'Guardar acción',exact:true}).click();assert.equal((await patch).status(),200);await page.getByText('Acción guardada.',{exact:true}).waitFor();
+   const changed=await get(actionPath);assert.equal(changed.acciones[0].estado,'realizado');assert.equal(changed.acciones[0].historial[0].nota,'Orientación académica para Lucía. Seguimiento programado.');
+   await page.screenshot({path:'tmp/course-ui/seguimiento.png',fullPage:true});
+   await page.getByRole('button',{name:'Inicio',exact:true}).click();await page.getByRole('heading',{name:'Inicio',exact:true}).waitFor();await page.locator('.home-statistics article').filter({hasText:'Total de estudiantes'}).getByText('120',{exact:true}).waitFor();assert.equal(await page.locator('.home-statistics article').count(),4);
+   await page.screenshot({path:'tmp/course-ui/inicio.png',fullPage:true});
+   await page.getByRole('button',{name:'Alertas',exact:true}).click();await page.locator('.academic-table tbody tr').first().waitFor();assert.ok((await page.locator('.academic-table tbody tr').first().innerText()).includes('Alto'));
+   await page.screenshot({path:'tmp/course-ui/alertas.png',fullPage:true});
+   await page.getByLabel('Datos mostrados').selectOption('institucional');await page.waitForFunction(()=>!document.querySelector('.academic-table tbody tr'));assert.equal((await get('/api/siagie/v3/resultados')).total,0);
+   await page.getByLabel('Datos mostrados').selectOption('demostracion');await page.locator('.academic-table tbody tr').first().waitFor();
+   await page.getByRole('button',{name:'Estudiantes',exact:true}).click();await page.getByRole('heading',{name:'Estudiantes',exact:true}).waitFor();
+   await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.ok(await page.locator('.academic-table').evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)));
+   await page.screenshot({path:'tmp/course-ui/movil.png',fullPage:true});await page.setViewportSize({width:1440,height:1000});
+   await page.getByText('Herramientas',{exact:true}).click();await page.getByRole('button',{name:'Detalles técnicos',exact:true}).click();await page.getByText('RF-DEMO-120-B1',{exact:true}).waitFor();await page.getByText('90 estudiantes de entrenamiento',{exact:false}).waitFor();
+   const evaluation=await get('/api/siagie/v3/evaluacion-demo');assert.equal(evaluation.evaluacion.n,30);assert.equal(evaluation.evaluacion.TP,7);
+   const teacher=await ctx.newPage();await teacher.goto(url);await teacher.evaluate(()=>localStorage.clear());await teacher.reload();await teacher.getByLabel('Usuario',{exact:true}).fill('v3docente');await teacher.getByLabel('Contraseña',{exact:true}).fill('fixture-v3-only');await teacher.getByRole('button',{name:'Iniciar sesión',exact:true}).click();await teacher.getByRole('heading',{name:'Inicio',exact:true}).waitFor();
+   await teacher.getByRole('button',{name:'Estudiantes',exact:true}).click();await teacher.getByText('Lucía Renata Quispe Sánchez',{exact:true}).waitFor();assert.equal(await teacher.getByText('Administración',{exact:true}).count(),0);
+   assert.equal(errors.length,0,errors.join('\n'));assert.equal(deletions.length,0);
+   await writeFile('tmp/course-ui/before-restart.json',JSON.stringify({records:await get(dataPath),actions:await get(actionPath)},null,2));
+   await writeFile('tmp/course-ui/result.json',JSON.stringify({status:'passed',students:120,names:120,formats:['xlsx','csv','zip'],inference:'RF-DEMO-120-B1',metrics:evaluation.evaluacion,independentTestStudents:30,followup:'created, updated, original preserved',offlineExternalRequestsBlocked:true,roles:['admin','docente'],consoleErrors:errors,horizontalOverflow:false,institutionalSeparated:true},null,2));
+   console.log('PASS: 120 estudiantes, identidades, XLSX/CSV/ZIP, RF auténtico, Inicio, perfiles, alertas, seguimiento editable, permisos, UTF-8 y móvil offline.');
+ }
+}finally{await browser.close();}

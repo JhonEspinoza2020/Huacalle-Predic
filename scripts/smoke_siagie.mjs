@@ -17,21 +17,21 @@ try {
   const session = await login.json();
   await page.evaluate(({token,user}) => { localStorage.setItem('predictedu_token',token); localStorage.setItem('predictedu_user',JSON.stringify(user)); }, session);
   await page.reload();
-  await page.getByRole('button', {name:'Importar SIAGIE',exact:true}).click();
-  await page.getByRole('heading',{name:'Detección de Deserción — SIAGIE'}).waitFor();
+  await page.getByRole('navigation',{name:'Navegación principal'}).getByRole('button', {name:'Importar datos',exact:true}).click();
+  await page.getByRole('heading',{name:'Importar datos'}).waitFor();
   console.log('Panel SIAGIE abierto');
   if(process.env.V3_FIXTURE){
-    await page.getByText('Resolver sección o importar sólo una sección',{exact:true}).click();
+    await page.getByText('Opciones de importación',{exact:true}).click();
     await page.getByLabel('Sección para importar').selectOption({index:3});
     await page.getByLabel('Excel bimestral V3').setInputFiles(process.env.V3_FIXTURE);
-    await page.getByRole('button',{name:'Previsualizar V3',exact:true}).click();
-    await page.getByText('1 filas seleccionadas',{exact:false}).waitFor();
-    await page.getByRole('button',{name:'Guardar y evaluar V3',exact:true}).click();
-    await page.getByRole('button',{name:'FIXTURE-V3',exact:true}).waitFor();
-    await page.getByRole('button',{name:'FIXTURE-V3',exact:true}).click();
+    await page.getByRole('button',{name:'Previsualizar',exact:true}).click();
+    await page.getByText('1 registros',{exact:false}).waitFor();
+    await page.getByRole('button',{name:'Confirmar importación',exact:true}).click();
+    await page.getByRole('button',{name:'Ver estudiantes',exact:true}).click();
+    await page.getByRole('button',{name:'Ver perfil de FIXTURE-V3',exact:true}).click(); await page.getByText('Gráficos de evolución',{exact:true}).click();
     await page.getByRole('img',{name:'Asistencia registrada (%)',exact:true}).waitFor();
     await page.getByRole('button',{name:'Cerrar detalle V3',exact:true}).click();
-    console.log('PASS V3: Excel, puntuación RF real, persistencia y gráficos con red externa bloqueada.');
+    console.log('PASS V3: Excel, puntuación RF real, persistencia y gráficos con red externa bloqueada.'); await page.getByRole('navigation',{name:'Navegación principal'}).getByRole('button',{name:'Importar datos',exact:true}).click();
   }
   await page.getByText('Importación académica por áreas · seguimiento pedagógico sin RF',{exact:true}).click();
   await page.getByLabel('Sección institucional autorizada').selectOption({index:3});

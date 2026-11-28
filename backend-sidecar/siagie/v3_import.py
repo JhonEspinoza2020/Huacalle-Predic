@@ -1,15 +1,37 @@
 """Contenedores y contexto institucional; no modifica variables ni inferencia V3."""
 import io
 import zipfile
+import csv
 from pathlib import PurePosixPath
 from . import v3, store
 
 
 def read_upload(data, filename):
+    from .demo_metadata import enrich
     if len(data)>v3.MAX_BYTES:
         raise ValueError('Archivo mayor de 10 MB.')
     if filename.lower().endswith('.xlsx'):
-        return v3.read_excel(data, with_metadata=True)
+        raw,meta=v3.read_excel(data, with_metadata=True)
+        return enrich(raw,meta,data)
+    if filename.lower().endswith('.csv'):
+        try:content=data.decode('utf-8-sig')
+        except UnicodeDecodeError:raise ValueError('CSV no legible: guárdelo con codificación UTF-8.') from None
+        try:delimiter=csv.Sniffer().sniff(content[:4096],delimiters=',;\t').delimiter
+        except csv.Error:delimiter=','
+        reader=csv.DictReader(io.StringIO(content),delimiter=delimiter)
+        headers=[h.strip() for h in reader.fieldnames or []]
+        if len(set(headers))!=len(headers):raise ValueError('CSV: encabezados duplicados.')
+        required={'id_estudiante','anio','bimestre',*v3.FEATURES}-{'faltas_acumuladas'}
+        if not required.issubset(headers):raise ValueError('CSV incompatible con el registro bimestral: faltan columnas obligatorias.')
+        allowed=required|{'faltas_acumuladas','modo_demostracion','seccion','nivel_educativo','turno','escala'}
+        raw=[]
+        for i,values in enumerate(reader,2):
+            if i>5001:raise ValueError('Máximo 5000 filas por archivo.')
+            if None in values:raise ValueError(f'CSV, fila {i}: número de columnas incorrecto.')
+            if not any(str(v or '').strip() for v in values.values()):continue
+            raw.append({**{k.strip():v if v!='' else None for k,v in values.items() if k.strip() in allowed},'_fila':i})
+        if not raw:raise ValueError('CSV sin registros.')
+        return enrich(raw,{'hoja':'Registro_Estudiantes (CSV)'})
     if not filename.lower().endswith('.zip'):
         raise ValueError('Seleccione un XLSX o un ZIP con libros XLSX compatibles con V3.')
     try:
@@ -27,11 +49,13 @@ def read_upload(data, filename):
                 with zipfile.ZipFile(io.BytesIO(content)) as book:
                     expanded+=sum(f.file_size for f in book.infolist())
                 if expanded>50*1024*1024:raise ValueError('Los libros del ZIP expandidos superan 50 MB.')
-                part,meta=v3.read_excel(content, with_metadata=True)
+                part,meta=read_upload(content,member.filename)
                 for row in part:row['_archivo']=PurePosixPath(member.filename).name
                 rows.extend(part);sheets.append(meta['hoja'])
                 if len(rows)>5000:raise ValueError('Máximo 5000 registros por importación ZIP.')
-            return rows,{'hoja':', '.join(sheets),'archivos':len(members)}
+            if len({r.get('_dataset_id') for r in rows})>1:
+                raise ValueError('El archivo mezcla conjuntos con modelos distintos. Impórtelos por separado.')
+            return enrich(rows,{'hoja':', '.join(sheets),'archivos':len(members)})
     except zipfile.BadZipFile:
         raise ValueError('Contenedor ZIP o XLSX interno dañado o con extensión incorrecta.') from None
 
@@ -57,6 +81,8 @@ def assign_sections(c,raw,user,selected=None):
 def checked_rows(c,raw,user,targets,authorize):
     from flask import current_app
     rows=v3.validate(raw,current_app.config.get('SIAGIE_V3_RANGES'))
+    if len({r.get('_dataset_id') for r in raw})>1:
+        raise ValueError('El archivo mezcla conjuntos con modelos distintos. Impórtelos por separado.')
     for row,source,target in zip(rows,raw,targets):
         if target is None:
             row['errores'].append('Sección inexistente, ambigua o no autorizada. Complete sección/nivel/turno en el archivo o seleccione una sección de destino.')
