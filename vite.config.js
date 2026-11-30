@@ -17,6 +17,9 @@ export default defineConfig(async () => ({
     port: 1420,
     strictPort: true,
     host: host || false,
+    fs: {
+      deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/backend-sidecar/**', '**/private-data/**', '**/tmp/**'],
+    },
     hmr: host
       ? {
           protocol: "ws",
@@ -26,7 +29,7 @@ export default defineConfig(async () => ({
       : undefined,
     watch: {
       // 3. tell Vite to ignore watching `src-tauri`
-      ignored: ["**/src-tauri/**"],
+      ignored: ["**/src-tauri/**", "**/backend-sidecar/**", "**/tmp/**", "**/tests/**"],
     },
   },
 }));

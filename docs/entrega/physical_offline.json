@@ -1,0 +1,5 @@
+{
+  "test": "functional-physical.json",
+  "physical_adapters_disabled": 1,
+  "status": "aprobado"
+}

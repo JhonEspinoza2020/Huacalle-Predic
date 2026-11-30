@@ -1,0 +1,94 @@
+{
+  "fecha": "2026-11-27",
+  "pytest": {
+    "aprobadas": 147,
+    "fallidas": 0
+  },
+  "compilacion": "aprobada",
+  "navegador": {
+    "status": "passed",
+    "total": 6,
+    "resumen": {
+      "ALTO": 2,
+      "BAJO": 2,
+      "INFORMACIÓN INSUFICIENTE": 0,
+      "MEDIO": 2
+    },
+    "offline": true,
+    "roles": [
+      "admin",
+      "docente"
+    ],
+    "reimport": "idéntico: sin duplicados ni cambios de fechas",
+    "preview": {
+      "total": 6,
+      "errores": 0,
+      "hoja": "Registro_Estudiantes"
+    },
+    "incompatible": "XLSX válido: columnas obligatorias ausentes",
+    "consoleErrors": []
+  },
+  "reinicio": {
+    "status": "passed",
+    "total": 6,
+    "identicalDatesAndScores": true
+  },
+  "archivos_suministrados": [
+    {
+      "archivo": "Huacalle_Predic_Demo_Formato_V3_B1_2023_1ro.xlsx",
+      "hoja": "Datos",
+      "filas": 12,
+      "errores": 0,
+      "previsualizaciones_http": [
+        {
+          "anio": 2023,
+          "grado": 1,
+          "total": 12,
+          "errores": 0
+        }
+      ]
+    },
+    {
+      "archivo": "Huacalle_Predic_Excel_Demostracion_Sintetico.xlsx",
+      "hoja": "Registro_Estudiantes",
+      "filas": 25,
+      "errores": 0,
+      "previsualizaciones_http": [
+        {
+          "anio": 2026,
+          "grado": 1,
+          "total": 5,
+          "errores": 0
+        },
+        {
+          "anio": 2026,
+          "grado": 2,
+          "total": 5,
+          "errores": 0
+        },
+        {
+          "anio": 2026,
+          "grado": 3,
+          "total": 5,
+          "errores": 0
+        },
+        {
+          "anio": 2026,
+          "grado": 4,
+          "total": 5,
+          "errores": 0
+        },
+        {
+          "anio": 2026,
+          "grado": 5,
+          "total": 5,
+          "errores": 0
+        }
+      ]
+    }
+  ],
+  "regresion_importador_por_areas": "aprobada: B1/B2, gráficos, PDF y móvil",
+  "desconexion_fisica_nueva": false,
+  "bases_existentes": "sin cambios de bytes al reiniciar",
+  "sha256_modelo_original": "a9894e383a32dde05d1443a2cd33d889beca2b6b0eb535dbf29a30262fdec16a"
+}

@@ -1,0 +1,13 @@
+# Manual de usuario V3
+
+1. Inicie el backend y la interfaz locales siguiendo `03_ARQUITECTURA_EDGE_COMPUTING.md`. Inicie sesión con su cuenta real; no se crean alumnos ni registros de demostración en la base institucional.
+2. Entre a **Detección SIAGIE**. En **Random Forest V3 · alerta bimestral**, seleccione el año/grado/sección autorizado. El identificador es seudonimizado, no un nombre inventado.
+3. Seleccione el Excel. Se usa la hoja `Registro_Estudiantes` si existe; en caso contrario la hoja activa. Incluya id_estudiante, anio, grado, bimestre y las once características documentadas en `02_INTEGRACION_RANDOM_FOREST_V3.md`. No se exigen etiquetas de abandono para inferencia. No use fórmulas en las características.
+4. Pulse **Previsualizar V3**. El panel selecciona explícitamente solo filas del año y grado de la sección elegida e informa cuántas otras filas omite; el original no se modifica. Para un libro con varios años/grados repita la carga en cada sección autorizada. Configure previamente las secciones reales. No se asigna sección por identidad supuesta.
+5. Revise fila y columna de errores. Corrija el archivo fuente de trabajo y vuelva a previsualizar. No se permite guardar parcialmente filas con errores. Los vacíos numéricos no equivalen a cero; ausencia de datos esenciales se conserva como información insuficiente.
+6. Pulse **Guardar y evaluar V3**. Se calculan puntuaciones reales B1 con el modelo local; no se entrena. Si actualiza datos de una importación previa, escriba una justificación. Reconfirmar el mismo lote no duplica registros; el historial de cambios y auditoría quedan en SQLite.
+7. Revise RF, reglas y alerta final por separado. Las advertencias de B2–B4, datos incompletos, modelo no disponible o escala nueva explican por qué no hay puntuación. Un ALTO requiere revisión docente, no constituye diagnóstico de abandono.
+8. Use filtros de año, grado, bimestre y nivel. La distribución por grado cuenta las categorías finales; sin elegir bimestre se muestra el último disponible por estudiante/año. Pulse el identificador para ver conteos académicos, faltas, tardanzas y gráficos del año.
+9. Exporte el reporte V3 CSV desde el panel. Es local, restringido al mismo alcance y filtros, auditado y protegido frente a fórmulas inyectadas. El módulo SIAGIE tradicional conserva sus exportaciones Excel/PDF y sus historiales.
+
+Una versión nueva de reglas no recalcula silenciosamente resultados guardados: requieren una nueva evaluación/importación justificada. El modelo es experimental, no calibrado, con una sola deserción positiva en test 2025. Se requiere seguimiento humano y no usar la clasificación como sanción ni confirmación de un desenlace futuro.

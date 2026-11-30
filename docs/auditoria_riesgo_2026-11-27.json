@@ -1,0 +1,63 @@
+{
+  "institucional": {
+    "registros_bimestrales": 64,
+    "registros_estudiante_anio": 64,
+    "identificadores_unicos": 60,
+    "nivel_final": {
+      "ALTO": 38,
+      "BAJO": 25,
+      "MEDIO": 1
+    },
+    "altas_por_origen": {
+      "modelo": 20,
+      "reglas": 8,
+      "ambos": 10
+    },
+    "altas_reglas_por_nivel": {
+      "ALTO": 17,
+      "BAJO": 20,
+      "MEDIO": 1
+    },
+    "rf_positivo": 30,
+    "por_anio": {
+      "2023": 22,
+      "2024": 23,
+      "2025": 19
+    },
+    "discrepancias_con_criterios_vigentes": 0
+  },
+  "demostracion": {
+    "registros_bimestrales": 6,
+    "registros_estudiante_anio": 6,
+    "identificadores_unicos": 6,
+    "nivel_final": {
+      "BAJO": 2,
+      "MEDIO": 2,
+      "ALTO": 2
+    },
+    "altas_por_origen": {
+      "modelo": 0,
+      "reglas": 1,
+      "ambos": 1
+    },
+    "altas_reglas_por_nivel": {
+      "ALTO": 2
+    },
+    "rf_positivo": 1,
+    "por_anio": {
+      "2023": 6
+    },
+    "discrepancias_con_criterios_vigentes": 0
+  },
+  "criterios": {
+    "rf_umbral": 0.4,
+    "corte": "B1",
+    "proporcion_C": 0.25,
+    "inasistencias_proporcion": 0.2,
+    "faltas_consecutivas": 5,
+    "ALTO": "RF positivo o ambas condiciones pedagógicas; orígenes mutuamente excluyentes.",
+    "ambos": "RF positivo y reglas MEDIO o ALTO.",
+    "unidad": "Último bimestre por identificador/año; un código repetido en años distintos cuenta varias veces.",
+    "datos_personales_exportados": false
+  }
+}
