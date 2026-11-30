@@ -1,3 +1,6 @@
+import WorkspaceNav,{FollowupNav,followupTabs} from './WorkspaceNav';
+import FollowupPanel from './FollowupPanel';
+import V3Panel from './V3Panel';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   API_BASE,
@@ -7,6 +10,7 @@ import {
 import { downloadBlob } from "./downloadFile";
 import { IconLogout, IconUpload } from "./icons";
 import IndicadoresPanel, { MESES_LABELS } from "./IndicadoresPanel";
+import SiagiePanel from './SiagiePanel';
 import {
   sanitizeDniInput,
   validateAsistencias,
@@ -380,8 +384,9 @@ function filterStudentsForEnroll(students, riskFilter, searchTerm, inscribedIds)
   return list;
 }
 
-export default function DocenteApp({ user, onLogout }) {
-  const [activeTab, setActiveTab] = useState("resumen");
+export default function DocenteApp({ user, onLogout, embedded=false, initialTab="resumen" }) {
+  const [activeTab, setActiveTab] = useState(initialTab);
+  useEffect(()=>{const go=e=>setActiveTab(e.detail);window.addEventListener('huacalle-navigate',go);return()=>window.removeEventListener('huacalle-navigate',go);},[]);
   const [formData, setFormData] = useState(initialForm);
   const [showCompetenciasOpcionales, setShowCompetenciasOpcionales] = useState(false);
   const [stats, setStats] = useState(initialStats);
@@ -616,30 +621,11 @@ export default function DocenteApp({ user, onLogout }) {
   }, [loadSecciones]);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const data = await fetchJson(`${API_BASE}/api/estudiantes/invalidos`, {
-          method: "DELETE",
-        });
-        if (!cancelled && data.eliminados > 0) {
-          await refreshDashboard();
-        }
-      } catch {
-        // Sin permiso o servidor no disponible aun.
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
     refreshDashboard();
   }, [refreshDashboard]);
 
   useEffect(() => {
-    if (activeTab !== "estudiantes") {
+    if (activeTab !== "registro") {
       return;
     }
     if (validateBusquedaEstudiante(studentFilters.busqueda)) {
@@ -1089,7 +1075,7 @@ export default function DocenteApp({ user, onLogout }) {
       setStudentFilters(updatedFilters);
       setStudentSearchError("");
       await refreshDashboard();
-      if (activeTab === "estudiantes") {
+      if (activeTab === "registro") {
         await loadStudents(updatedFilters);
       }
     } catch (registerErr) {
@@ -1173,7 +1159,7 @@ export default function DocenteApp({ user, onLogout }) {
   };
 
   const startAnalysisForStudent = async (student) => {
-    setActiveTab("resumen");
+    setActiveTab("manual");
     setError("");
     setSearchMessage("");
     setResult(null);
@@ -1665,7 +1651,7 @@ export default function DocenteApp({ user, onLogout }) {
   };
 
   const handleUploadButtonClick = () => {
-    fileInputRef.current?.click();
+    setActiveTab('deteccion');
   };
 
   const handleFileUpload = async (event) => {
@@ -1706,11 +1692,11 @@ export default function DocenteApp({ user, onLogout }) {
   };
 
   return (
-    <main className="min-h-screen bg-zinc-950 px-4 py-4 text-zinc-100 sm:px-5">
+    <main className={embedded ? "min-w-0 text-zinc-100" : "min-h-screen bg-zinc-950 px-4 py-4 text-zinc-100 sm:px-5"}>
       <section className="mx-auto max-w-7xl">
-        <header className="mb-4 flex flex-col justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 shadow-lg shadow-black/20 sm:flex-row sm:items-center">
+        {!embedded && <header className="mb-4 flex flex-col justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 shadow-lg shadow-black/20 sm:flex-row sm:items-center">
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold text-white sm:text-3xl">PredictEdu</h1>
+            <h1 className="text-2xl font-semibold text-white sm:text-3xl">Huacalle-Predic</h1>
             <p className="mt-0.5 truncate text-sm text-zinc-400">
               {user.nombre_completo || user.username}
               {seccionResumenLabel ? ` · ${seccionResumenLabel}` : ""}
@@ -1726,15 +1712,7 @@ export default function DocenteApp({ user, onLogout }) {
               <IconLogout />
               Cerrar sesión
             </button>
-            <button
-              type="button"
-              onClick={handleUploadButtonClick}
-              disabled={uploading}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm font-medium text-zinc-100 transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              <IconUpload />
-              {uploading ? "Procesando SIAGIE..." : "Cargar SIAGIE"}
-            </button>
+
           </div>
           <input
             ref={fileInputRef}
@@ -1743,46 +1721,23 @@ export default function DocenteApp({ user, onLogout }) {
             onChange={handleFileUpload}
             className="hidden"
           />
-        </header>
+        </header>}
 
-        <nav className="mb-4 flex flex-wrap gap-2">
-          <Tab
-            label="Resumen"
-            active={activeTab === "resumen"}
-            onClick={() => setActiveTab("resumen")}
-          />
-          <Tab
-            label="Alertas"
-            active={activeTab === "alertas"}
-            badge={alertsData.length > 0 ? alertsData.length : null}
-            onClick={() => setActiveTab("alertas")}
-          />
-          <Tab
-            label="Estudiantes"
-            active={activeTab === "estudiantes"}
-            onClick={() => setActiveTab("estudiantes")}
-          />
-          <Tab
-            label="Intervenciones"
-            active={activeTab === "intervenciones"}
-            onClick={() => setActiveTab("intervenciones")}
-          />
-          <Tab
-            label="Reforzamiento"
-            active={activeTab === "reforzamiento"}
-            onClick={() => setActiveTab("reforzamiento")}
-          />
-          <Tab
-            label="Convivencia"
-            active={activeTab === "convivencia"}
-            onClick={() => setActiveTab("convivencia")}
-          />
-          <Tab
-            label="Indicadores"
-            active={activeTab === "indicadores"}
-            onClick={() => setActiveTab("indicadores")}
-          />
-        </nav>
+        {!embedded && <>
+          <div className="workspace-utilities" onClick={e=>{if(e.target.closest('button'))e.currentTarget.querySelectorAll('details').forEach(d=>d.open=false);}} onKeyDown={e=>{if(e.key==='Escape')e.currentTarget.querySelectorAll('details').forEach(d=>d.open=false);}}>
+            <details><summary>Configuración</summary><div><button onClick={()=>setActiveTab('registro')}>Registro institucional</button></div></details>
+            <details><summary>Herramientas</summary><div><button onClick={()=>setActiveTab('manual')}>Evaluación manual</button><button onClick={()=>setActiveTab('technical')}>Detalles técnicos</button><button onClick={()=>setActiveTab('indicadores')}>Indicadores anteriores</button></div></details>
+          </div>
+          <WorkspaceNav active={activeTab} onNavigate={setActiveTab}/>
+        </>}
+        {followupTabs.includes(activeTab)&&<FollowupNav active={activeTab} onNavigate={setActiveTab}/>}
+        {activeTab==='seguimiento'&&<FollowupPanel/>}
+
+        {activeTab === 'deteccion' && <SiagiePanel />}
+        {activeTab === 'resumen' && <V3Panel mode="summary" />}
+        {activeTab === 'estudiantes' && <V3Panel mode="students" />}
+        {activeTab === 'alertas' && <V3Panel mode="alerts" />}
+        {activeTab==='technical'&&<V3Panel mode="technical"/>}
 
         {error && (
           <p className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
@@ -1790,8 +1745,9 @@ export default function DocenteApp({ user, onLogout }) {
           </p>
         )}
 
-        {activeTab === "resumen" && (
+        {activeTab === "manual" && (
           <>
+            <aside className="siagie-notice">Evaluación manual pedagógica independiente. No utiliza Random Forest V3 ni sus métricas experimentales.</aside>
             <section className="mb-4 grid gap-3 sm:grid-cols-3">
               <SummaryCard title="Riesgo alto" value={stats.alto} tone="red" />
               <SummaryCard title="Riesgo medio" value={stats.medio} tone="orange" />
@@ -1960,7 +1916,7 @@ export default function DocenteApp({ user, onLogout }) {
           </>
         )}
 
-        {activeTab === "alertas" && (
+        {activeTab === "alertas_manuales" && (
           <section className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-4">
             <h2 className="text-base font-semibold text-white">
               Alertas de riesgo
@@ -1988,7 +1944,7 @@ export default function DocenteApp({ user, onLogout }) {
           </section>
         )}
 
-        {activeTab === "estudiantes" && (
+        {activeTab === "registro" && (
           <div className="space-y-6">
             <section className="rounded-xl border border-emerald-900/30 bg-zinc-900/80 p-4">
               <h2 className="text-base font-semibold text-white">Registrar nuevo alumno</h2>
@@ -2659,6 +2615,7 @@ export default function DocenteApp({ user, onLogout }) {
         )}
 
         {activeTab === "indicadores" && (
+          <details open className="secondary-indicators"><summary>Indicadores mensuales de seguimiento</summary>
           <IndicadoresPanel
             anio={indicadorAnio}
             mes={indicadorMes}
@@ -2670,6 +2627,7 @@ export default function DocenteApp({ user, onLogout }) {
             onCalcular={handleCalcularIndicadores}
             esAdmin={user?.rol === "admin"}
           />
+          </details>
         )}
       </section>
     </main>
@@ -3715,10 +3673,9 @@ function ResultPanel({ result, riskLevel, riskStyles, motivationalMessage, onCle
           </p>
           <p className="mt-1 text-sm text-zinc-400">{result.prediction}</p>
           <p className="mt-2 text-sm text-zinc-200">
-            Confianza del modelo:{" "}
-            {typeof result.confidence === "number"
-              ? `${(result.confidence * 100).toFixed(1)}%`
-              : "No disponible"}
+            {result.metodo === 'indicadores_pedagogicos'
+              ? 'Evaluación por indicadores pedagógicos. Sin puntuación de Random Forest.'
+              : `Confianza del modelo: ${typeof result.confidence === 'number' ? `${(result.confidence * 100).toFixed(1)}%` : 'No disponible'}`}
           </p>
           {typeof result.probabilidad_alto === "number" && (
             <p className="mt-1 text-sm text-zinc-300">

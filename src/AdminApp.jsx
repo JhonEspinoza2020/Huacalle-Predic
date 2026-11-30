@@ -1,3 +1,6 @@
+import WorkspaceNav from './WorkspaceNav';
+import DocenteApp from './DocenteApp';
+import V3Panel from './V3Panel';
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   API_BASE,
@@ -15,6 +18,7 @@ import {
   IconWrench,
 } from "./icons";
 import IndicadoresPanel, { MESES_LABELS } from "./IndicadoresPanel";
+import SiagiePanel from './SiagiePanel';
 
 function AdminTab({ label, icon: Icon, active, onClick }) {
   return (
@@ -70,6 +74,7 @@ function formatTurno(turno) {
 
 export default function AdminApp({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState("panel");
+  useEffect(()=>{const go=e=>setActiveTab(e.detail==='resumen'?'panel':e.detail);window.addEventListener('huacalle-navigate',go);return()=>window.removeEventListener('huacalle-navigate',go);},[]);
   const [cargas, setCargas] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [docentes, setDocentes] = useState([]);
@@ -234,7 +239,7 @@ export default function AdminApp({ user, onLogout }) {
   };
 
   const handleUploadButtonClick = () => {
-    fileInputRef.current?.click();
+    setActiveTab('deteccion');
   };
 
   const handleFileUpload = async (event) => {
@@ -270,14 +275,14 @@ export default function AdminApp({ user, onLogout }) {
   const docentesActivos = docentes.filter((item) => item.activo).length;
 
   return (
-    <main className="min-h-screen bg-zinc-950 px-5 py-8 text-zinc-100">
+    <main className="min-h-screen bg-zinc-950 px-5 py-4 text-zinc-100">
       <section className="mx-auto max-w-7xl">
-        <header className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-amber-900/40 bg-gradient-to-br from-zinc-900 to-zinc-950 p-6 shadow-xl shadow-black/30 md:flex-row md:items-start">
+        <header className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-amber-900/40 bg-gradient-to-br from-zinc-900 to-zinc-950 p-4 shadow-xl shadow-black/30 md:flex-row md:items-start">
           <div>
             <p className="text-sm text-amber-200/80">Modo administración</p>
-            <h1 className="mt-1 text-4xl font-semibold text-white">PredictEdu Admin</h1>
+            <h1 className="mt-1 text-2xl font-semibold text-white">Huacalle-Predic</h1>
             <p className="mt-2 text-sm text-zinc-400">
-              Gestión institucional: personal docente, secciones, usuarios y cargas SIAGIE.
+              Gestión escolar
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs text-amber-100">
@@ -319,50 +324,18 @@ export default function AdminApp({ user, onLogout }) {
           </div>
         )}
 
-        <nav className="mb-6 flex flex-wrap gap-2">
-          <AdminTab
-            label="Panel"
-            icon={IconChart}
-            active={activeTab === "panel"}
-            onClick={() => setActiveTab("panel")}
-          />
-          <AdminTab
-            label="Docentes"
-            icon={IconUsers}
-            active={activeTab === "docentes"}
-            onClick={() => setActiveTab("docentes")}
-          />
-          <AdminTab
-            label="Secciones"
-            icon={IconSchool}
-            active={activeTab === "secciones"}
-            onClick={() => setActiveTab("secciones")}
-          />
-          <AdminTab
-            label="Usuarios"
-            icon={IconUsers}
-            active={activeTab === "usuarios"}
-            onClick={() => setActiveTab("usuarios")}
-          />
-          <AdminTab
-            label="Cargas SIAGIE"
-            icon={IconFile}
-            active={activeTab === "siagie"}
-            onClick={() => setActiveTab("siagie")}
-          />
-          <AdminTab
-            label="Indicadores"
-            icon={IconChart}
-            active={activeTab === "indicadores"}
-            onClick={() => setActiveTab("indicadores")}
-          />
-          <AdminTab
-            label="Mantenimiento"
-            icon={IconWrench}
-            active={activeTab === "mantenimiento"}
-            onClick={() => setActiveTab("mantenimiento")}
-          />
-        </nav>
+        <div className="workspace-utilities" onClick={e=>{if(e.target.closest('button'))e.currentTarget.querySelectorAll('details').forEach(d=>d.open=false);}} onKeyDown={e=>{if(e.key==='Escape')e.currentTarget.querySelectorAll('details').forEach(d=>d.open=false);}}>
+          <details><summary>Administración</summary><div>{[['docentes','Docentes'],['secciones','Secciones'],['usuarios','Usuarios'],['registro','Registro institucional'],['siagie','Historial de cargas'],['mantenimiento','Configuración escolar'],['gestion','Gestión institucional']].map(([key,label])=><button key={key} onClick={()=>setActiveTab(key)}>{label}</button>)}</div></details>
+          <details><summary>Herramientas</summary><div><button onClick={()=>setActiveTab('manual')}>Evaluación manual</button><button onClick={()=>setActiveTab('technical')}>Detalles técnicos</button><button onClick={()=>setActiveTab('indicadores')}>Indicadores anteriores</button></div></details>
+        </div>
+        <WorkspaceNav active={activeTab==='panel'?'resumen':activeTab} onNavigate={tab=>setActiveTab(tab==='resumen'?'panel':tab)}/>
+        {['seguimiento','manual','registro'].includes(activeTab)&&<DocenteApp key={activeTab} user={user} onLogout={onLogout} embedded initialTab={activeTab}/>}
+
+        {activeTab === 'deteccion' && <SiagiePanel />}
+        {activeTab === 'panel' && <V3Panel mode="summary" />}
+        {activeTab === 'estudiantes' && <V3Panel mode="students" />}
+        {activeTab === 'alertas' && <V3Panel mode="alerts" />}
+        {activeTab==='technical'&&<V3Panel mode="technical"/>}
 
         {loading ? (
           <p className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 text-sm text-zinc-400">
@@ -370,7 +343,7 @@ export default function AdminApp({ user, onLogout }) {
           </p>
         ) : (
           <>
-            {activeTab === "panel" && (
+            {activeTab === "gestion" && (
               <div className="space-y-6">
                 <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                   <StatCard
@@ -598,6 +571,7 @@ export default function AdminApp({ user, onLogout }) {
             )}
 
             {activeTab === "indicadores" && (
+              <details open className="secondary-indicators"><summary>Indicadores mensuales de seguimiento</summary>
               <IndicadoresPanel
                 anio={indicadorAnio}
                 mes={indicadorMes}
@@ -609,6 +583,7 @@ export default function AdminApp({ user, onLogout }) {
                 onCalcular={handleCalcularIndicadores}
                 esAdmin
               />
+              </details>
             )}
 
             {activeTab === "mantenimiento" && (

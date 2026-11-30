@@ -25,7 +25,7 @@ export default function IndicadoresPanel({
   esAdmin,
 }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-4"><p className="text-sm text-zinc-400">Historial de acciones y registros institucionales. Los conteos de riesgo V3 se muestran en el resumen superior con su propia fuente.</p>
       {message && (
         <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
           {message}
@@ -33,7 +33,7 @@ export default function IndicadoresPanel({
       )}
 
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-4">
-        <h2 className="text-base font-semibold text-white">Indicadores mensuales</h2>
+        <h2 className="text-base font-semibold text-white">Indicadores mensuales de seguimiento</h2>
         <p className="mt-1 text-sm text-zinc-500">
           {esAdmin
             ? "Vista institucional y por sección: riesgo de deserción, intervenciones y derivaciones."
@@ -42,7 +42,7 @@ export default function IndicadoresPanel({
         {!esAdmin && (
           <p className="mt-2 text-xs text-zinc-500">
             El total de toda la institución solo lo ve el administrador. El % de asistencia del alumno
-            se registra al analizar en Resumen.
+            proviene del registro institucional o de Evaluación manual, sin mezclarlo con las métricas V3.
           </p>
         )}
 

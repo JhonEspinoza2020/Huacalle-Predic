@@ -2,12 +2,12 @@ import os
 import sqlite3
 from datetime import date
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 9
 DB_FILENAME = "colegio.db"
 
 
 def get_db_path() -> str:
-    return os.path.join(os.path.dirname(__file__), DB_FILENAME)
+    return os.environ.get('PREDICTEDU_DB_PATH') or os.path.join(os.path.dirname(__file__), DB_FILENAME)
 
 
 def _table_exists(cursor: sqlite3.Cursor, table_name: str) -> bool:
@@ -744,6 +744,12 @@ def setup_database(seed: bool = True) -> str:
     _create_tables(cursor)
 
     current_version = _get_schema_version(cursor)
+    from siagie.store import SCHEMA
+    cursor.executescript(SCHEMA)
+    from siagie.v3_routes import SCHEMA as V3_SCHEMA
+    cursor.executescript(V3_SCHEMA)
+    from siagie.followup_store import migrate as migrate_followups
+    migrate_followups(cursor)
     _migrate_legacy_estudiantes(cursor)
     _repair_broken_estudiantes_foreign_keys(cursor)
 

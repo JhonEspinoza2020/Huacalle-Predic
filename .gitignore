@@ -33,10 +33,22 @@ coverage.xml
 # Local virtual environments
 venv/
 .venv/
+.venv-v3/
 
 # Database artifacts
 backend-sidecar/database/colegio.db
 *.db
+*.db-wal
+*.db-shm
+private-data/
+datos_privados/
+modelo_privado/
+backend-sidecar/private/
+backend-sidecar/uploads/
+*.joblib
+*.pkl
+tmp/
+outputs/
 
 # Rust/Tauri build output
 src-tauri/target/

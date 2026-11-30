@@ -1,0 +1,12 @@
+{
+  "demo_login_http": 200,
+  "student_years_predicted": 64,
+  "levels": {
+    "ALTO": 38,
+    "BAJO": 25,
+    "INFORMACIÓN INSUFICIENTE": 0,
+    "MEDIO": 1
+  },
+  "source": "Dataset V2 autorizado; registros B1 reales seudonimizados",
+  "active_V3_unchanged": true
+}

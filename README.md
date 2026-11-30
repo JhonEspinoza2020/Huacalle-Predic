@@ -1,5 +1,9 @@
 # PredictEdu / Edge-PRIDE
 
+Entrega del 2 de diciembre: [auditoría y evidencias](docs/entrega/01_Auditoria_Repositorio.md), [resultados auténticos de optimización](docs/entrega/06_Resultados_Modelo.md) y [manual de demostración local](docs/entrega/09_Manual_Demostracion.md). Se conserva V3 experimental; los candidatos no se promovieron al perder el positivo de la evaluación retrospectiva.
+
+La integración experimental [Random Forest V3](docs/v3/06_MANUAL_USUARIO.md) incluye importación Excel bimestral, inferencia local aislada, alertas híbridas y [métricas reproducidas](docs/v3/05_PRUEBAS_Y_METRICAS.md). Para instalar el artefacto privado y ejecutar sin internet consulte [la arquitectura y los comandos](docs/v3/03_ARQUITECTURA_EDGE_COMPUTING.md).
+
 Sistema de predicción de **riesgo de deserción escolar** para la I.E.I. N° 32857 — Huacalle.
 
 **Stack:** Tauri 2 + React + Vite (interfaz) · Flask + scikit-learn (motor local) · SQLite (preparado)
@@ -53,16 +57,14 @@ npm install
 npm run tauri dev
 ```
 
-### Modelo de IA (primera vez o si falta el `.pkl`)
+### Modelo de IA y configuración institucional
 
-```powershell
-python .\backend-sidecar\ml_models\train_model.py
-```
+El entrenamiento requiere datos históricos y vinculaciones individuales reales mediante argumentos explícitos. Siga [docs/SIAGIE.md](docs/SIAGIE.md) para provisionar cuentas, importar notas y reproducir el experimento. El modelo heredado con datos ficticios no se carga y Random Forest sigue deshabilitado para uso operativo.
 
 ### Base de datos (opcional, creación del archivo)
 
 ```powershell
-python .\backend-sidecar\database\db_setup.py
+python .\backend-sidecar\app.py
 ```
 
 ---
@@ -71,7 +73,7 @@ python .\backend-sidecar\database\db_setup.py
 
 | Comprobación | URL / acción |
 |--------------|--------------|
-| Motor Flask | [http://127.0.0.1:5000/api/status](http://127.0.0.1:5000/api/status) → `"model_loaded": true` |
+| Motor Flask | [http://127.0.0.1:5000/api/status](http://127.0.0.1:5000/api/status) → `"status": "ok"`; ML puede estar deshabilitado |
 | Interfaz | Ventana **edge-pride** / PredictEdu (Tauri) |
 | Raíz `/` en navegador | 404 — **normal** (solo hay rutas `/api/*`) |
 
@@ -133,3 +135,6 @@ O abre `MAPEO.md` en GitHub / Cursor / VS Code con vista previa Markdown (los di
 ## Licencia y créditos
 
 Proyecto académico — PredictHuacalle / Huacalle-Predic.
+# Detección SIAGIE integrada
+
+La pestaña **Detección SIAGIE** permite revisar e importar notas reales, conservar bimestres y cierre anual, evaluar indicadores pedagógicos y exportar reportes. Random Forest permanece bloqueado para uso operativo por insuficiencia de etiquetas individuales validadas. Consulte [instalación, uso, API, experimento real y limitaciones](docs/SIAGIE.md). Una instalación nueva requiere provisionar cuentas institucionales; no se crean alumnos ni credenciales de demostración al arrancar.

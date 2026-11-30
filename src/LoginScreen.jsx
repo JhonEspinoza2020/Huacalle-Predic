@@ -113,9 +113,8 @@ export default function LoginScreen({ onLoggedIn }) {
           </form>
 
           <div className="mt-6 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 text-xs text-zinc-500">
-            <p className="font-medium text-zinc-400">Cuentas de demostración</p>
-            <p className="mt-1">Admin: admin / admin2026</p>
-            <p>Docente: mquispe / tutor2026</p>
+            <p className="font-medium text-zinc-400">Acceso institucional</p>
+            <p className="mt-1">Utiliza la cuenta asignada por la administración del colegio.</p>
           </div>
         </section>
       )}

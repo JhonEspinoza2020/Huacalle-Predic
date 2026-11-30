@@ -116,7 +116,7 @@ def test_api_status_without_model(monkeypatch):
 
 
 @pytest.mark.caja_negra
-def test_predict_without_model_returns_500(monkeypatch):
+def test_predict_without_model_returns_pedagogical_followup(monkeypatch):
     """CP-005 — Modelo no disponible en predicción."""
     app_module = load_app_module()
     monkeypatch.setattr(app_module, "model", None)
@@ -135,8 +135,10 @@ def test_predict_without_model_returns_500(monkeypatch):
     )
     data = response.get_json()
 
-    assert response.status_code == 500
-    assert "modelo" in data["error"].lower()
+    assert response.status_code == 200
+    assert data['metodo'] == 'indicadores_pedagogicos'
+    assert data['probabilidad_ml'] is None
+    assert data['confidence'] is None
 
 
 @pytest.mark.caja_negra

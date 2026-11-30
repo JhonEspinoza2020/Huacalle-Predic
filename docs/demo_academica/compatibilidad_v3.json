@@ -1,0 +1,58 @@
+{
+  "sha256": "25d85f57253752384a3612978bf6da24cb058d3d0ba8002afbee3b4d055d584c",
+  "filas": 120,
+  "estudiantes": 120,
+  "columnas": [
+    "id_estudiante",
+    "anio",
+    "grado",
+    "bimestre",
+    "faltas_bimestre",
+    "faltas_acumuladas",
+    "faltas_consecutivas_max",
+    "dias_clase_registrados",
+    "tardanzas_acumuladas",
+    "competencias_AD",
+    "competencias_A",
+    "competencias_B",
+    "competencias_C",
+    "repitio_anio_anterior",
+    "desercion_posterior",
+    "mes_desercion",
+    "reincorporacion_posterior",
+    "estado_verificacion",
+    "modo_demostracion"
+  ],
+  "errores": 0,
+  "detalle_errores": [],
+  "etiquetas": {
+    "0": 80,
+    "1": 40
+  },
+  "grados": {
+    "1": 24,
+    "2": 24,
+    "3": 24,
+    "4": 24,
+    "5": 24
+  },
+  "inferencias_v3": 120,
+  "niveles_v3": {
+    "MEDIO": 15,
+    "BAJO": 12,
+    "ALTO": 93
+  },
+  "rf_clasificacion": {
+    "CONTINUIDAD": 31,
+    "ALERTA": 89
+  },
+  "metricas_v3_externas_sinteticas": {
+    "TP": 37,
+    "TN": 28,
+    "FP": 52,
+    "FN": 3,
+    "recall": 0.925,
+    "precision": 0.4157303370786517,
+    "f1": 0.5736434108527132
+  }
+}

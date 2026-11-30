@@ -1,0 +1,99 @@
+{
+  "fecha": "2026-11-28",
+  "python": {
+    "aprobadas": 161,
+    "fallidas": 0,
+    "registro": "tmp/academic-final-tests.log"
+  },
+  "compilacion": "aprobada",
+  "flujo_curso": {
+    "status": "passed",
+    "students": 120,
+    "names": 120,
+    "formats": [
+      "xlsx",
+      "csv",
+      "zip"
+    ],
+    "inference": "RF-DEMO-120-B1",
+    "metrics": {
+      "FN": 3,
+      "FP": 1,
+      "TN": 19,
+      "TP": 7,
+      "f1": 0.7777777777777778,
+      "matriz_confusion": [
+        [
+          19,
+          1
+        ],
+        [
+          3,
+          7
+        ]
+      ],
+      "n": 30,
+      "precision": 0.875,
+      "recall": 0.7
+    },
+    "independentTestStudents": 30,
+    "followup": "created, updated, original preserved",
+    "offlineExternalRequestsBlocked": true,
+    "roles": [
+      "admin",
+      "docente"
+    ],
+    "consoleErrors": [],
+    "horizontalOverflow": false,
+    "institutionalSeparated": true
+  },
+  "reinicio_offline": {
+    "status": "passed",
+    "students": 120,
+    "namesAndScoresPreserved": true,
+    "actionsAndHistoryPreserved": true,
+    "coldFrontendAndBackend": true
+  },
+  "programa_preparado": {
+    "status": "passed",
+    "students": 120,
+    "names": 120,
+    "syntheticFinal": {
+      "ALTO": 66,
+      "BAJO": 20,
+      "INFORMACIÓN INSUFICIENTE": 0,
+      "MEDIO": 34
+    },
+    "institutionalStudentYears": 64,
+    "institutionalHigh": 38,
+    "previousModel": "V3-B1",
+    "demoModel": "RF-DEMO-120-B1",
+    "fakeAutomaticActions": 0,
+    "offline": true,
+    "consoleErrors": []
+  },
+  "regresion_v3_anterior": {
+    "status": "passed",
+    "total": 6,
+    "model": "V3-B1",
+    "realInference": true,
+    "threeRiskLevels": true,
+    "duplicateFree": true,
+    "history": true,
+    "charts": 2,
+    "followup": true,
+    "mobile": true,
+    "consoleErrors": []
+  },
+  "adaptador_por_areas": "B1/B2, historial, gráficos, PDF y móvil aprobados",
+  "preservacion_registros_previos": "comprobada por huellas de columnas y filas previas",
+  "sha256_v3_institucional": "a9894e383a32dde05d1443a2cd33d889beca2b6b0eb535dbf29a30262fdec16a",
+  "original_xlsx_sin_cambios": true,
+  "csv_xlsx_variables_etiquetas_iguales": true,
+  "nombres_origen": "Identidades_DEMO original, no generados por Codex",
+  "desconexion_fisica_adaptadores": false,
+  "red_externa_bloqueada_en_pruebas": true,
+  "publicado": false,
+  "instalador_exe_generado": false,
+  "zip_mezcla_modelos_distintos": "rechazado antes de persistir"
+}
