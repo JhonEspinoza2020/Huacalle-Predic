@@ -777,6 +777,8 @@ El servidor de pruebas acepta una carpeta separada y bloqueo de red externa:
 ```powershell
 $env:TEST_PORT='5001'
 $env:TEST_FIXTURE_DIR=Join-Path (Get-Location) 'tmp/course-120-fixture'
+$env:PREDICTEDU_TEST_ADMIN_PASSWORD=[guid]::NewGuid().ToString('N')
+$env:PREDICTEDU_TEST_TEACHER_PASSWORD=[guid]::NewGuid().ToString('N')
 & .venv/Scripts/python.exe tests/serve_ui_fixture.py --test-fixtures --offline
 ```
 
@@ -797,6 +799,8 @@ node scripts/smoke_academic_demo.mjs
 ```
 
 Playwright no figura como dependencia npm del proyecto: debe estar disponible por separado en el entorno de ejecución de estos scripts. Revise sus argumentos/variables antes de usar otros puertos. `scripts/smoke_unified_v3.mjs` verifica los seis ejemplos anteriores y `scripts/smoke_siagie.mjs` el adaptador por áreas; use fixtures frescas para evitar que el conjunto activo de 120 cambie la selección esperada por esas pruebas.
+
+Las contraseñas de las cuentas semilla de las fixtures se generan por ejecución mediante `PREDICTEDU_TEST_ADMIN_PASSWORD` y `PREDICTEDU_TEST_TEACHER_PASSWORD`. No se almacenan credenciales en el código ni se deben reutilizar contraseñas institucionales en estas variables.
 
 ### 13.4 Alcance de la prueba offline
 

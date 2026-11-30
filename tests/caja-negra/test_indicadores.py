@@ -13,7 +13,7 @@ def auth_headers(token: str) -> dict:
 def test_calcular_y_listar_indicadores(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
 
     estudiante = repo.registrar_estudiante(nombre_completo="Indicador Test", dni="90909090")
@@ -55,7 +55,7 @@ def test_calcular_y_listar_indicadores(isolated_db, monkeypatch):
 def test_asistencias_diarias_recalcula_evaluacion(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
 
     estudiante = repo.registrar_estudiante(nombre_completo="Asistencia Diaria", dni="80808080")
@@ -119,7 +119,7 @@ def test_guardar_competencias_en_evaluacion(isolated_db, monkeypatch):
 
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     competencias = client.get(
         f"/api/evaluaciones/{evaluacion_id}/competencias",
         headers=auth_headers(token),
@@ -130,7 +130,7 @@ def test_guardar_competencias_en_evaluacion(isolated_db, monkeypatch):
 def test_export_incluye_hoja_indicadores(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
 
     client.post("/api/indicadores/calcular", json={"anio": 2026, "mes": 6}, headers=headers)

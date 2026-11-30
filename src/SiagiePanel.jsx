@@ -85,7 +85,6 @@ export default function SiagiePanel() {
   return <div className="import-page">
     <V3Panel />
     <details><summary>Importación académica por áreas · seguimiento pedagógico sin RF</summary><div className="siagie-panel">
-    <aside className="siagie-notice">Importación tradicional por áreas: indicadores pedagógicos, sin probabilidades de abandono. El modelo anual sigue deshabilitado; para el experimento bimestral use el panel Random Forest V3 superior.</aside>
     {error && <p role="alert" className="siagie-error">{error}</p>}{message && <p role="status" className="siagie-success">{message}</p>}
     <section><h3>1. Importación de registros</h3><p>CSV, Excel o PDF tabular verificable · hasta 10 MB. Revise las notas antes de guardarlas.</p>
       <div className="siagie-fields"><label>Sección institucional autorizada<select onChange={e => chooseSection(e.target.value)} defaultValue=""><option value="">Reconocer del archivo</option>{options.map(s => <option key={s.id} value={s.id}>{s.anio} · {s.nivel_educativo} · {s.grado}° {s.seccion} · {s.turno}</option>)}</select></label>

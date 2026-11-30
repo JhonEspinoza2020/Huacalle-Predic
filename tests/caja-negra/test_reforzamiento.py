@@ -26,7 +26,7 @@ def test_listar_cursos_con_cupos(isolated_db, monkeypatch):
 def test_inscripcion_sesion_y_material(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
 
     cursos = client.get("/api/cursos-reforzamiento", headers=headers).get_json()["cursos"]
@@ -79,7 +79,7 @@ def test_inscripcion_sesion_y_material(isolated_db, monkeypatch):
 def test_patch_inscripcion_resultado(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
 
     curso_id = client.get("/api/cursos-reforzamiento", headers=headers).get_json()["cursos"][0]["id"]
@@ -108,7 +108,7 @@ def test_inferir_motivo_y_area():
 def test_rechaza_archivo_invalido_en_material(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
     curso_id = client.get("/api/cursos-reforzamiento", headers=headers).get_json()["cursos"][0]["id"]
 

@@ -51,7 +51,7 @@ def test_guardar_apoderado_principal_unico(isolated_db, monkeypatch):
 def test_api_apoderado_get_y_post(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
 
     estudiante = repo.registrar_estudiante(
@@ -83,7 +83,7 @@ def test_api_apoderado_get_y_post(isolated_db, monkeypatch):
 def test_registrar_estudiante_con_apoderado(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
 
     secciones = repo.listar_secciones_activas()
@@ -124,7 +124,7 @@ def test_alertas_incluyen_telefono_apoderado(isolated_db, monkeypatch):
         )(),
     )
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
 
     secciones = repo.listar_secciones_activas()

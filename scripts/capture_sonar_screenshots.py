@@ -1,12 +1,11 @@
 """Capture SonarQube dashboard screenshots for documentation."""
+from os import environ
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "sonarqube-capturas"
 BASE = "http://localhost:9000"
-LOGIN = "admin"
-PASSWORD = "PredictHuacalle123!"
 PROJECT = "predicthuacalle"
 
 PAGES = [
@@ -18,6 +17,10 @@ PAGES = [
 
 
 def main() -> None:
+    login = environ.get("SONAR_LOGIN")
+    password = environ.get("SONAR_PASSWORD")
+    if not login or not password:
+        raise SystemExit("Configure SONAR_LOGIN y SONAR_PASSWORD antes de ejecutar el script.")
     OUT.mkdir(parents=True, exist_ok=True)
 
     with sync_playwright() as p:
@@ -25,8 +28,8 @@ def main() -> None:
         page = browser.new_page(viewport={"width": 1440, "height": 900})
 
         page.goto(f"{BASE}/sessions/new", wait_until="networkidle")
-        page.fill('input[name="login"]', LOGIN)
-        page.fill('input[name="password"]', PASSWORD)
+        page.fill('input[name="login"]', login)
+        page.fill('input[name="password"]', password)
         page.click('button[type="submit"]')
         page.wait_for_url("**/projects**", timeout=60000)
 

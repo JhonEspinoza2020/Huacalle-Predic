@@ -12,7 +12,7 @@ def auth_headers(token: str) -> dict[str, str]:
 def test_admin_resumen_bd(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "admin", "admin2026")
+    token = login_as(client, "admin")
 
     response = client.get("/api/admin/resumen-bd", headers=auth_headers(token))
     assert response.status_code == 200
@@ -24,7 +24,7 @@ def test_admin_resumen_bd(isolated_db, monkeypatch):
 def test_admin_anio_escolar_list_and_activate(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "admin", "admin2026")
+    token = login_as(client, "admin")
 
     with repo.get_connection() as connection:
         connection.execute(
@@ -59,7 +59,7 @@ def test_admin_anio_escolar_list_and_activate(isolated_db, monkeypatch):
 def test_admin_eliminar_demo_requires_admin(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "admin", "admin2026")
+    token = login_as(client, "admin")
 
     response = client.delete("/api/admin/estudiantes/demo", headers=auth_headers(token))
     assert response.status_code == 200

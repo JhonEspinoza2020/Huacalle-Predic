@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import socket
+import secrets
 import sys
 import subprocess
 import tempfile
@@ -25,7 +26,10 @@ def workbook(rows):
 def run(out):
     def blocked(*args,**kwargs):raise RuntimeError('Red bloqueada durante PF')
     socket.socket.connect=blocked;socket.create_connection=blocked
-    os.environ['PREDICTEDU_AUTH']='1';evidence=[]
+    os.environ['PREDICTEDU_AUTH']='1'
+    os.environ.setdefault('PREDICTEDU_TEST_ADMIN_PASSWORD',secrets.token_urlsafe(32))
+    os.environ.setdefault('PREDICTEDU_TEST_TEACHER_PASSWORD',secrets.token_urlsafe(32))
+    evidence=[]
     (ROOT/'tmp').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT/'tmp',prefix='delivery-PF-') as folder:
         path=str(Path(folder)/'test.db');db_setup.get_db_path=lambda:path;repository.get_db_path=lambda:path
@@ -35,7 +39,7 @@ def run(out):
         def record(identifier,objective,procedure,expected,observed,passed):
             evidence.append({'id':identifier,'objective':objective,'data':'Fixtures sintéticos solo en base temporal, artefacto RF original real',
                              'procedure':procedure,'expected':expected,'observed':observed,'status':'aprobado' if passed else 'fallido'})
-        t=time.perf_counter();login=client.post('/api/auth/login',json={'username':'admin','password':'admin2026'})
+        t=time.perf_counter();login=client.post('/api/auth/login',json={'username':'admin','password':os.environ['PREDICTEDU_TEST_ADMIN_PASSWORD']})
         headers={'Authorization':'Bearer '+login.json.get('token','')}
         record('PF-01','Inicio de sesión','POST login y acceso autenticado','200 y token',login.status_code,login.status_code==200 and bool(login.json.get('token')))
         s=next(s for s in client.get('/api/siagie/opciones',headers=headers).json['secciones'] if s['nivel_educativo']=='secundaria')

@@ -4,6 +4,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const api=process.env.TEST_API_BASE||'http://127.0.0.1:5000';
+const credentials={username:process.env.HUACALLE_TEST_ADMIN_USERNAME||'admin',password:process.env.PREDICTEDU_TEST_ADMIN_PASSWORD};
+if(!credentials.password) throw new Error('Configure PREDICTEDU_TEST_ADMIN_PASSWORD para las fixtures de navegador.');
 const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHANNEL ? {channel:process.env.PLAYWRIGHT_CHANNEL} : {}) });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
@@ -12,7 +14,7 @@ try {
   await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('http://127.0.0.1:5179');
-  const login = await page.request.post(`${api}/api/auth/login`, {data:{username:'admin',password:'admin2026'}});
+  const login = await page.request.post(`${api}/api/auth/login`, {data:credentials});
   if (!login.ok()) throw new Error('El servidor de fixtures no está disponible.');
   const session = await login.json();
   await page.evaluate(({token,user}) => { localStorage.setItem('predictedu_token',token); localStorage.setItem('predictedu_user',JSON.stringify(user)); }, session);

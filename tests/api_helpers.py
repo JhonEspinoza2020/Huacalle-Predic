@@ -1,5 +1,6 @@
 """Utilidades compartidas para pruebas de API con BD aislada."""
 import importlib
+import os
 import sys
 
 from database import db_setup
@@ -22,10 +23,20 @@ def load_app_with_db(monkeypatch, isolated_db, auth_enabled: bool = True):
     return sys.modules[module_name]
 
 
-def login_as(client, username: str, password: str) -> str:
+def fixture_password(username: str) -> str:
+    variable = {
+        "admin": "PREDICTEDU_TEST_ADMIN_PASSWORD",
+        "mquispe": "PREDICTEDU_TEST_TEACHER_PASSWORD",
+    }.get(username)
+    if variable is None or not os.environ.get(variable):
+        raise RuntimeError(f"No hay contraseña de prueba configurada para {username}.")
+    return os.environ[variable]
+
+
+def login_as(client, username: str, password: str | None = None) -> str:
     response = client.post(
         "/api/auth/login",
-        json={"username": username, "password": password},
+        json={"username": username, "password": password or fixture_password(username)},
     )
     assert response.status_code == 200
     return response.get_json()["token"]

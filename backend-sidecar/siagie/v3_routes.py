@@ -1,4 +1,5 @@
 import hashlib
+import os
 import json
 from datetime import datetime,timezone
 from uuid import uuid4
@@ -90,24 +91,39 @@ def confirm(identifier):
         if any(r['errores'] for r in rows): return jsonify(error='Corrija el archivo y vuelva a previsualizar.',registros=rows),422
         if batch['state']=='confirmed': return jsonify(estado='ya_confirmado')
         is_course=bool(raw and raw[0].get('_dataset_id'))
-        evaluated=demo120.evaluate(rows) if is_course else v3.evaluate(rows,current_app.config.get('SIAGIE_V3_RULES'))
+        external_demo = (
+            not is_course and bool(rows)
+            and (current_app.config.get('SIAGIE_PORTABLE_DEMO')
+                 or user.get('username', '') == os.environ.get('SIAGIE_LIVE_DEMO_USER', ' '))
+            and all(row['modo_demostracion'] for row in rows)
+        )
+        if external_demo:
+            _, manifest = demo120.manifest()
+            reserved = set(manifest['train_ids']) | set(manifest['test_ids'])
+            if any(row['id_estudiante'] in reserved for row in rows):
+                raise ValueError('Use códigos nuevos. Los códigos del curso están reservados.')
+        evaluated=demo120.evaluate(rows) if is_course or external_demo else v3.evaluate(rows,current_app.config.get('SIAGIE_V3_RULES'))
         for r,target,source in zip(evaluated,targets,raw):
             if source.get('_demo_identity'):r['identidad_demo']=source['_demo_identity']
             if source.get('_dataset_id'):r['dataset_id']=source['_dataset_id']
             old=c.execute('SELECT * FROM siagie_v3_records WHERE institution=? AND pseudonym=? AND year=? AND period=?',
                           (institution(),r['id_estudiante'],r['anio'],r['bimestre'])).fetchone()
             payload=store.dumps(r)
+            reactivated = False
             if old and old['payload']==payload: continue
             if old:
                 previous=json.loads(old['payload'])
+                archived = previous.pop('archivado_en', None)
                 previous.pop('analizado_en',None)
                 previous.setdefault('modo_demostracion',False)
-                if previous==r: continue
-            if old and not reason: raise ValueError('Justifique la actualización de registros existentes.')
+                if previous == r:
+                    if not archived: continue
+                    reactivated = external_demo
+            if old and not reason and not reactivated: raise ValueError('Justifique la actualización de registros existentes.')
             r['analizado_en']=datetime.now(timezone.utc).isoformat()
             payload=store.dumps(r)
             history=json.loads(old['history']) if old else []
-            history.append({'actor':user['id'],'import_id':identifier,'reason':reason or 'Importación inicial','payload':r})
+            history.append({'actor':user['id'],'import_id':identifier,'reason':reason or ('Reimportación de lote archivado' if reactivated else 'Importación inicial'),'payload':r})
             c.execute('''INSERT INTO siagie_v3_records(institution,pseudonym,year,period,section_id,payload,history,import_id)
               VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(institution,pseudonym,year,period) DO UPDATE SET payload=excluded.payload,
               history=excluded.history,import_id=excluded.import_id''',
@@ -117,18 +133,62 @@ def confirm(identifier):
     return jsonify(estado='confirmado',registros=evaluated)
 
 
+@bp.post('/reiniciar-lote')
+@require_roles('docente')
+def reset_live_batch():
+    user = get_current_user()
+    live_username = os.environ.get('SIAGIE_LIVE_DEMO_USER')
+    if not live_username or user.get('username') != live_username or user['rol'] != 'docente':
+        return jsonify(error='Disponible sólo en la cuenta de demostración en vivo.'), 403
+    with get_connection() as c:
+        c.execute('BEGIN IMMEDIATE')
+        sections = {s['id'] for s in store.sections(c, user)}
+        records = c.execute('''SELECT r.* FROM siagie_v3_records r
+            JOIN siagie_imports i ON i.id=r.import_id
+            WHERE r.institution=? AND i.institution=? AND i.owner_id=? AND i.state='confirmed'
+            ORDER BY i.confirmed_at DESC, i.rowid DESC, r.id''',
+            (institution(), institution(), user['id'])).fetchall()
+        batch = None
+        count = 0
+        timestamp = datetime.now(timezone.utc).isoformat()
+        for record in records:
+            if record['section_id'] not in sections:
+                continue
+            payload = json.loads(record['payload'])
+            if (not payload.get('modo_demostracion') or payload.get('dataset_id')
+                    or payload.get('archivado_en') or payload.get('rf', {}).get('version') != demo120.VERSION
+                    or payload['rf'].get('particion') != 'externo'):
+                continue
+            if batch is None:
+                batch = record['import_id']
+            if record['import_id'] != batch:
+                break
+            payload['archivado_en'] = timestamp
+            history = json.loads(record['history'])
+            history.append({'actor': user['id'], 'import_id': batch,
+                            'reason': 'Reinicio de lote en vivo', 'payload': payload})
+            c.execute('UPDATE siagie_v3_records SET payload=?, history=? WHERE id=?',
+                      (store.dumps(payload), store.dumps(history), record['id']))
+            count += 1
+        if batch:
+            store.audit(c, user, 'v3_reset_live_batch', batch)
+    return jsonify(archivados=count)
+
+
 def visible(c,user):
     sections={s['id']:s for s in store.sections(c,user)}
     rows=[{**json.loads(r['payload']),'record_id':r['id'],'seccion':sections[r['section_id']]['seccion']} for r in c.execute('SELECT * FROM siagie_v3_records WHERE institution=? ORDER BY year,period',(institution(),)) if r['section_id'] in sections]
     kind=request.args.get('tipo_datos','institucional')
     if kind not in ('institucional','demostracion'):raise ValueError('Seleccione registros institucionales o demostración, sin mezclarlos.')
-    rows=[r for r in rows if bool(r.get('modo_demostracion'))==(kind=='demostracion')]
+    rows=[r for r in rows if not r.get('archivado_en') and bool(r.get('modo_demostracion'))==(kind=='demostracion')]
     if kind=='demostracion':
         cohorts=[r for r in rows if r.get('dataset_id')]
-        if request.args.get('conjunto')=='anteriores':rows=[r for r in rows if not r.get('dataset_id')]
+        def is_external_demo(record):
+            return record.get('rf', {}).get('version') == demo120.VERSION and record['rf'].get('particion') == 'externo'
+        if request.args.get('conjunto')=='anteriores':rows=[r for r in rows if not r.get('dataset_id') and not is_external_demo(r)]
         elif cohorts:
             active=max(cohorts,key=lambda r:r.get('analizado_en',''))['dataset_id']
-            rows=[r for r in rows if r.get('dataset_id')==active]
+            rows=[r for r in rows if r.get('dataset_id')==active or is_external_demo(r)]
     for field in ('anio','grado','bimestre'):
         if request.args.get(field): rows=[r for r in rows if str(r[field])==request.args[field]]
     return rows

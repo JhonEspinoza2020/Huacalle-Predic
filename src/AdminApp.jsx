@@ -1,3 +1,4 @@
+import SchoolLogo from "./SchoolLogo";
 import WorkspaceNav from './WorkspaceNav';
 import DocenteApp from './DocenteApp';
 import V3Panel from './V3Panel';
@@ -280,7 +281,10 @@ export default function AdminApp({ user, onLogout }) {
         <header className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-amber-900/40 bg-gradient-to-br from-zinc-900 to-zinc-950 p-4 shadow-xl shadow-black/30 md:flex-row md:items-start">
           <div>
             <p className="text-sm text-amber-200/80">Modo administración</p>
-            <h1 className="mt-1 text-2xl font-semibold text-white">Huacalle-Predic</h1>
+            <div className="mt-1 flex items-center gap-3">
+              <SchoolLogo />
+              <h1 className="min-w-0 text-2xl font-semibold text-white">Huacalle-Predic</h1>
+            </div>
             <p className="mt-2 text-sm text-zinc-400">
               Gestión escolar
             </p>

@@ -1,0 +1,23 @@
+HUACALLE-PREDIC | DEMOSTRACION PARA WINDOWS
+
+1. Extraiga todo el ZIP en una carpeta con permiso de escritura.
+2. Abra "Abrir Huacalle-Predic.cmd".
+3. Entre con demo_huacalle para ver los 120 estudiantes ficticios.
+4. Entre con demo_en_vivo para probar la importación desde cero.
+5. Use la contraseña de demostración que acompaña a la entrega.
+
+El navegador abre http://127.0.0.1:1420/ y la ventana negra mantiene
+el programa en ejecución. Para cerrarlo, presione Ctrl+C en esa ventana.
+Si los puertos 1420 o 5000 están ocupados, cierre la otra instancia primero.
+
+Para repetir la importación, abra Importar datos y descargue el Excel del curso.
+Con demo_en_vivo, seleccione Demostración e Importar datos. Cargue
+Estudiantes_Nuevos.xlsx, previsualice y confirme. Abra Estudiantes para ver
+los seis casos ficticios de la sección V.
+Para repetir el ensayo, use «Reiniciar último lote en vivo» en Importar
+datos y confirme. A continuación, previsualice y cargue el Excel de nuevo.
+En el perfil, abra Detalles del análisis para ver la puntuación y la
+partición «externo». Los archivos nuevos deben usar códigos distintos,
+modo_demostracion=SI y datos completos del primer bimestre (B1).
+Este ZIP incluye el Random Forest del curso, los datos ficticios y Python.
+El modelo institucional y las bases institucionales se distribuyen por separado.

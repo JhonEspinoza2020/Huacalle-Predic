@@ -4,14 +4,17 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'backend-sidecar'))
 
-def prepare(database,credentials,do_import):
+def prepare(database,credentials,do_import,*,account=None):
     database=database.resolve();os.environ['PREDICTEDU_DB_PATH']=str(database);os.environ['PREDICTEDU_AUTH']='1'
     private=(ROOT/'backend-sidecar/private').resolve()
     if not database.is_relative_to(private):raise ValueError('La base de demostración debe estar en el directorio privado.')
     backup=private/'backups/curso-2026-11-28';backup.mkdir(parents=True,exist_ok=True)
     if database.exists() and not (backup/'antes.db').exists():
         with sqlite3.connect(database) as source,sqlite3.connect(backup/'antes.db') as target:source.backup(target)
-    text=credentials.read_text(encoding='utf-8');username=re.search(r'^Usuario:\s*(.+)$',text,re.M)[1].strip();password=re.search(r'^Contraseña:\s*(.+)$',text,re.M)[1].strip()
+    if account is None:
+        text=credentials.read_text(encoding='utf-8');username=re.search(r'^Usuario:\s*(.+)$',text,re.M)[1].strip();password=re.search(r'^Contraseña:\s*(.+)$',text,re.M)[1].strip()
+    else:
+        username, password = account
     from database.repository import init_database,get_connection
     init_database(seed=False)
     from siagie import demo120

@@ -7,6 +7,8 @@ from pathlib import Path
 
 if '--test-fixtures' not in sys.argv:
     raise SystemExit('Requiere --test-fixtures; no usar para operación institucional.')
+if not os.environ.get('PREDICTEDU_TEST_ADMIN_PASSWORD') or not os.environ.get('PREDICTEDU_TEST_TEACHER_PASSWORD'):
+    raise SystemExit('Configure las contraseñas efímeras PREDICTEDU_TEST_ADMIN_PASSWORD y PREDICTEDU_TEST_TEACHER_PASSWORD.')
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / 'backend-sidecar'))
 (root / 'tmp').mkdir(exist_ok=True)
@@ -41,7 +43,7 @@ with tempfile.TemporaryDirectory(prefix='siagie-ui-', dir=root / 'tmp') as folde
             c.execute("INSERT INTO secciones(anio_escolar_id,nivel_educativo,grado,seccion,tutor_id) SELECT ?,'secundaria',?,'A',2 WHERE NOT EXISTS(SELECT 1 FROM secciones WHERE anio_escolar_id=? AND nivel_educativo='secundaria' AND grado=? AND seccion='A')",(year_2026,grade,year_2026,grade))
         # Cuenta docente desechable para comprobar el mismo flujo con permisos limitados.
         from werkzeug.security import generate_password_hash
-        c.execute("INSERT OR IGNORE INTO usuarios_sistema(docente_id,username,password_hash,rol,activo) VALUES(2,'v3docente',?,'docente',1)",(generate_password_hash('fixture-v3-only'),))
+        c.execute("INSERT OR IGNORE INTO usuarios_sistema(docente_id,username,password_hash,rol,activo) VALUES(2,'v3docente',?,'docente',1)",(generate_password_hash(os.environ['PREDICTEDU_TEST_TEACHER_PASSWORD']),))
     from app import app
     app.config['SIAGIE_PRIVATE_DIR'] = str(Path(folder) / 'uploads')
     app.run(host='127.0.0.1', port=int(os.environ.get('TEST_PORT','5000')), debug=False, use_reloader=False)

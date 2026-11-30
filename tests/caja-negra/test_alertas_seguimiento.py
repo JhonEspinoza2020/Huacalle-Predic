@@ -24,7 +24,7 @@ def _crear_alerta_abierta(isolated_db, monkeypatch):
         )(),
     )
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
 
     secciones = repo.listar_secciones_activas()

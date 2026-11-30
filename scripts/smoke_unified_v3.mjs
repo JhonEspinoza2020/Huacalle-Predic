@@ -5,12 +5,14 @@ import {mkdir,writeFile,readFile} from 'node:fs/promises';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const browser=await chromium.launch({headless:true,channel:'msedge'});
 const api='http://127.0.0.1:5001';
+const credentials={username:process.env.HUACALLE_TEST_ADMIN_USERNAME||'admin',password:process.env.PREDICTEDU_TEST_ADMIN_PASSWORD};
+if(!credentials.password) throw new Error('Configure PREDICTEDU_TEST_ADMIN_PASSWORD para las fixtures de navegador.');
 try{
  const ctx=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
  await ctx.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
  const page=await ctx.newPage();page.setDefaultTimeout(20000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:5179');
- await page.getByLabel('Usuario',{exact:true}).fill('admin');await page.getByLabel('Contraseña',{exact:true}).fill('admin2026');await page.getByRole('button',{name:'Iniciar sesión',exact:true}).click();
+ await page.getByLabel('Usuario',{exact:true}).fill(credentials.username);await page.getByLabel('Contraseña',{exact:true}).fill(credentials.password);await page.getByRole('button',{name:'Iniciar sesión',exact:true}).click();
  await page.getByRole('heading',{name:'Inicio',exact:true}).waitFor();
  const nav=page.getByRole('navigation',{name:'Navegación principal'});assert.equal(await nav.getByRole('button').count(),5);
  const token=await page.evaluate(()=>localStorage.getItem('predictedu_token'));const headers={Authorization:`Bearer ${token}`};

@@ -8,6 +8,10 @@ from database.repository import init_database, get_connection
 def provision(username, name, password, year, grade, section, level='secundaria', role='director'):
     if len(password) < 12:
         raise ValueError('Utilice una contraseña de al menos 12 caracteres.')
+    provision_with_hash(username, name, generate_password_hash(password), year, grade, section, level, role)
+
+
+def provision_with_hash(username, name, password_hash, year, grade, section, level='secundaria', role='director'):
     if not 2000 <= year <= 2100 or not 1 <= grade <= (5 if level == 'secundaria' else 6):
         raise ValueError('Año o grado fuera de rango.')
     if not username.strip() or not name.strip() or not section.isalnum() or len(section) > 8:
@@ -23,7 +27,7 @@ def provision(username, name, password, year, grade, section, level='secundaria'
         else:
             teacher_id = c.execute('INSERT INTO docentes(nombres,cargo) VALUES(?,?)', (name, 'director' if role == 'director' else 'docente')).lastrowid
             c.execute('INSERT INTO usuarios_sistema(docente_id,username,password_hash,rol) VALUES(?,?,?,?)',
-                      (teacher_id, username, generate_password_hash(password), role))
+                      (teacher_id, username, password_hash, role))
         active = c.execute('SELECT 1 FROM configuracion_anio_escolar WHERE activo=1').fetchone()
         c.execute('INSERT OR IGNORE INTO configuracion_anio_escolar(anio,activo) VALUES(?,?)', (year, 0 if active else 1))
         year_id = c.execute('SELECT id FROM configuracion_anio_escolar WHERE anio=?', (year,)).fetchone()[0]

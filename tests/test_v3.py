@@ -79,7 +79,10 @@ def test_new_scale_blocks_rf_and_preserves_originals():
 
 
 def test_real_artifact_offline(monkeypatch):
-    if not (v3.ROOT/'backend-sidecar/private/v3/model.joblib').is_file():pytest.skip('Instale artefacto privado V3')
+    artifact = v3.ROOT / 'backend-sidecar/private/v3/model.joblib'
+    if not artifact.is_file():
+        pytest.skip('Instale artefacto privado V3')
+    monkeypatch.setenv('SIAGIE_V3_MODEL', str(artifact))
     def blocked(*a,**kw): raise AssertionError('No usar red')
     monkeypatch.setattr(socket.socket,'connect',blocked)
     monkeypatch.setattr(socket,'create_connection',blocked)

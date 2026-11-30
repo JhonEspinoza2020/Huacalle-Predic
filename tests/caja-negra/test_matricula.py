@@ -53,7 +53,7 @@ def test_listar_estudiantes_por_seccion(isolated_db):
 def test_docente_ve_solo_sus_secciones(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
 
     secciones_res = client.get("/api/secciones", headers=headers).get_json()
@@ -84,7 +84,7 @@ def test_docente_ve_solo_sus_secciones(isolated_db, monkeypatch):
 def test_api_secciones_docente(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
 
     response = client.get("/api/secciones", headers=auth_headers(token))
     body = response.get_json()
@@ -97,7 +97,7 @@ def test_api_secciones_docente(isolated_db, monkeypatch):
 def test_buscar_asigna_matricula_si_falta(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
 
     repo.registrar_estudiante(

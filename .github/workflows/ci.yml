@@ -23,6 +23,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r backend-sidecar/requirements.txt pytest pytest-cov
 
+      - name: Install isolated inference environment
+        run: |
+          python -m venv .venv-v3
+          .venv-v3/bin/python -m pip install --upgrade pip
+          .venv-v3/bin/python -m pip install -r backend-sidecar/requirements-v3.lock.txt
+
       - name: Generate SIAGIE demo file
         run: python scripts/generate_siagie_demo.py
 

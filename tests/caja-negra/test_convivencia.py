@@ -12,7 +12,7 @@ def auth_headers(token: str) -> dict:
 def test_crear_derivacion_e_incidencia(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
 
     estudiante = repo.registrar_estudiante(
@@ -74,7 +74,7 @@ def test_crear_derivacion_e_incidencia(isolated_db, monkeypatch):
 def test_actualizar_estado_derivacion(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
 
     estudiante = repo.registrar_estudiante(nombre_completo="Derivacion Patch", dni="66778899")
@@ -100,7 +100,7 @@ def test_actualizar_estado_derivacion(isolated_db, monkeypatch):
 def test_rechaza_derivacion_con_intervencion_incorrecta(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
 
     alumno_a = repo.registrar_estudiante(nombre_completo="Alumno A", dni="11112222")

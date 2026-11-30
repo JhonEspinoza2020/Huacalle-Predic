@@ -1,6 +1,6 @@
 from database import repository as repo
 
-from api_helpers import auth_headers, load_app_with_db, login_as
+from api_helpers import auth_headers, fixture_password, load_app_with_db, login_as
 
 
 def test_login_admin_ok(isolated_db, monkeypatch):
@@ -9,7 +9,7 @@ def test_login_admin_ok(isolated_db, monkeypatch):
 
     response = client.post(
         "/api/auth/login",
-        json={"username": "admin", "password": "admin2026"},
+        json={"username": "admin", "password": fixture_password("admin")},
     )
     body = response.get_json()
 
@@ -24,7 +24,7 @@ def test_login_docente_ok(isolated_db, monkeypatch):
 
     response = client.post(
         "/api/auth/login",
-        json={"username": "mquispe", "password": "tutor2026"},
+        json={"username": "mquispe", "password": fixture_password("mquispe")},
     )
     body = response.get_json()
 
@@ -56,7 +56,7 @@ def test_protected_route_requires_auth(isolated_db, monkeypatch):
 def test_docente_cannot_access_admin(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
 
     response = client.get(
         "/api/admin/docentes",
@@ -69,7 +69,7 @@ def test_docente_cannot_access_admin(isolated_db, monkeypatch):
 def test_admin_can_access_admin_panel(isolated_db, monkeypatch):
     app_module = load_app_with_db(monkeypatch, isolated_db)
     client = app_module.app.test_client()
-    token = login_as(client, "admin", "admin2026")
+    token = login_as(client, "admin")
 
     response = client.get(
         "/api/admin/docentes",
@@ -103,7 +103,7 @@ def test_intervencion_saves_docente_id(isolated_db, monkeypatch):
         )(),
     )
     client = app_module.app.test_client()
-    token = login_as(client, "mquispe", "tutor2026")
+    token = login_as(client, "mquispe")
     headers = auth_headers(token)
 
     client.post(

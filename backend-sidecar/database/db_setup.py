@@ -713,6 +713,14 @@ def _seed_usuarios_sistema(cursor: sqlite3.Cursor) -> None:
     if admin_docente is None or tutor_docente is None:
         return
 
+    admin_password = os.environ.get("PREDICTEDU_TEST_ADMIN_PASSWORD")
+    teacher_password = os.environ.get("PREDICTEDU_TEST_TEACHER_PASSWORD")
+    if not admin_password or not teacher_password:
+        raise RuntimeError(
+            "El sembrado de datos de prueba requiere PREDICTEDU_TEST_ADMIN_PASSWORD "
+            "y PREDICTEDU_TEST_TEACHER_PASSWORD."
+        )
+
     cursor.executemany(
         """
         INSERT INTO usuarios_sistema (docente_id, username, password_hash, rol, activo)
@@ -722,13 +730,13 @@ def _seed_usuarios_sistema(cursor: sqlite3.Cursor) -> None:
             (
                 admin_docente[0],
                 "admin",
-                generate_password_hash("admin2026"),
+                generate_password_hash(admin_password),
                 "admin",
             ),
             (
                 tutor_docente[0],
                 "mquispe",
-                generate_password_hash("tutor2026"),
+                generate_password_hash(teacher_password),
                 "docente",
             ),
         ],

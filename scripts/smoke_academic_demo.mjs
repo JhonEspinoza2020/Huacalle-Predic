@@ -3,6 +3,10 @@ import {createRequire} from 'node:module';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const api='http://127.0.0.1:5001',url='http://127.0.0.1:5179';
+const credentials={username:process.env.HUACALLE_TEST_ADMIN_USERNAME||'admin',password:process.env.PREDICTEDU_TEST_ADMIN_PASSWORD};
+if(!credentials.password) throw new Error('Configure PREDICTEDU_TEST_ADMIN_PASSWORD para las fixtures de navegador.');
+const teacherCredentials={username:process.env.HUACALLE_TEST_TEACHER_USERNAME||'v3docente',password:process.env.PREDICTEDU_TEST_TEACHER_PASSWORD};
+if(!teacherCredentials.password) throw new Error('Configure PREDICTEDU_TEST_TEACHER_PASSWORD para las fixtures de navegador.');
 const browser=await chromium.launch({headless:true,channel:'msedge'});
 await mkdir('tmp/course-ui',{recursive:true});
 try{
@@ -11,7 +15,7 @@ try{
  const page=await ctx.newPage();page.setDefaultTimeout(20000);const errors=[],deletions=[];
  ctx.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));page.on('pageerror',e=>errors.push(e.message));
  page.on('request',r=>{if(r.method()==='DELETE')deletions.push(r.url());});
- await page.goto(url);await page.getByLabel('Usuario',{exact:true}).fill('admin');await page.getByLabel('Contraseña',{exact:true}).fill('admin2026');await page.getByRole('button',{name:'Iniciar sesión',exact:true}).click();
+ await page.goto(url);await page.getByLabel('Usuario',{exact:true}).fill(credentials.username);await page.getByLabel('Contraseña',{exact:true}).fill(credentials.password);await page.getByRole('button',{name:'Iniciar sesión',exact:true}).click();
  await page.getByRole('heading',{name:'Inicio',exact:true}).waitFor();
  const nav=page.getByRole('navigation',{name:'Navegación principal',exact:true});
  assert.deepEqual(await nav.getByRole('button').allTextContents(),['Inicio','Importar datos','Estudiantes','Alertas','Seguimiento']);
@@ -68,7 +72,7 @@ try{
    await page.screenshot({path:'tmp/course-ui/movil.png',fullPage:true});await page.setViewportSize({width:1440,height:1000});
    await page.getByText('Herramientas',{exact:true}).click();await page.getByRole('button',{name:'Detalles técnicos',exact:true}).click();await page.getByText('RF-DEMO-120-B1',{exact:true}).waitFor();await page.getByText('90 estudiantes de entrenamiento',{exact:false}).waitFor();
    const evaluation=await get('/api/siagie/v3/evaluacion-demo');assert.equal(evaluation.evaluacion.n,30);assert.equal(evaluation.evaluacion.TP,7);
-   const teacher=await ctx.newPage();await teacher.goto(url);await teacher.evaluate(()=>localStorage.clear());await teacher.reload();await teacher.getByLabel('Usuario',{exact:true}).fill('v3docente');await teacher.getByLabel('Contraseña',{exact:true}).fill('fixture-v3-only');await teacher.getByRole('button',{name:'Iniciar sesión',exact:true}).click();await teacher.getByRole('heading',{name:'Inicio',exact:true}).waitFor();
+   const teacher=await ctx.newPage();await teacher.goto(url);await teacher.evaluate(()=>localStorage.clear());await teacher.reload();await teacher.getByLabel('Usuario',{exact:true}).fill(teacherCredentials.username);await teacher.getByLabel('Contraseña',{exact:true}).fill(teacherCredentials.password);await teacher.getByRole('button',{name:'Iniciar sesión',exact:true}).click();await teacher.getByRole('heading',{name:'Inicio',exact:true}).waitFor();
    await teacher.getByRole('button',{name:'Estudiantes',exact:true}).click();await teacher.getByText('Lucía Renata Quispe Sánchez',{exact:true}).waitFor();assert.equal(await teacher.getByText('Administración',{exact:true}).count(),0);
    assert.equal(errors.length,0,errors.join('\n'));assert.equal(deletions.length,0);
    await writeFile('tmp/course-ui/before-restart.json',JSON.stringify({records:await get(dataPath),actions:await get(actionPath)},null,2));
