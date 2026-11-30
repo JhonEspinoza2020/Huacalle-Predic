@@ -5,6 +5,7 @@ $pythonPath=Join-Path $projectPath '.venv/Scripts/python.exe'
 $nodePath=(Get-Command node.exe).Source
 $env:PREDICTEDU_DB_PATH=Join-Path $projectPath 'backend-sidecar/private/demo-entrega/demo.db'
 $env:PREDICTEDU_AUTH='1'
+$env:SIAGIE_LIVE_DEMO_USER='demo_en_vivo'
 New-Item -ItemType Directory -Path (Join-Path $projectPath 'tmp') -Force | Out-Null
 if(-not(Test-Path (Join-Path $projectPath 'dist/index.html'))){throw 'Falta la compilación local. Ejecute npm.cmd run build.'}
 foreach($port in 5000,1420){

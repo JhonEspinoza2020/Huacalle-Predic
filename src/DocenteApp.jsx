@@ -1,3 +1,4 @@
+import SchoolLogo from "./SchoolLogo";
 import WorkspaceNav,{FollowupNav,followupTabs} from './WorkspaceNav';
 import FollowupPanel from './FollowupPanel';
 import V3Panel from './V3Panel';
@@ -1696,7 +1697,10 @@ export default function DocenteApp({ user, onLogout, embedded=false, initialTab=
       <section className="mx-auto max-w-7xl">
         {!embedded && <header className="mb-4 flex flex-col justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 shadow-lg shadow-black/20 sm:flex-row sm:items-center">
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold text-white sm:text-3xl">Huacalle-Predic</h1>
+            <div className="flex items-center gap-3">
+              <SchoolLogo />
+              <h1 className="min-w-0 text-2xl font-semibold text-white sm:text-3xl">Huacalle-Predic</h1>
+            </div>
             <p className="mt-0.5 truncate text-sm text-zinc-400">
               {user.nombre_completo || user.username}
               {seccionResumenLabel ? ` · ${seccionResumenLabel}` : ""}

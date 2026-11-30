@@ -2,6 +2,7 @@ import { useState } from "react";
 import { API_BASE, saveSession } from "./apiClient";
 import { IconEye, IconEyeOff } from "./icons";
 import RecoverPassword from "./RecoverPassword";
+import SchoolLogo from "./SchoolLogo";
 import { validatePassword, validateUsername } from "./validators";
 
 export default function LoginScreen({ onLoggedIn }) {
@@ -49,9 +50,10 @@ export default function LoginScreen({ onLoggedIn }) {
         <RecoverPassword onBack={() => setView("login")} />
       ) : (
         <section className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900/90 p-8 shadow-xl shadow-black/40">
-          <p className="text-sm text-zinc-400">I.E.I. N° 32857 — Huacalle</p>
-          <h1 className="mt-1 text-3xl font-semibold text-white">PredictEdu</h1>
-          <p className="mt-2 text-sm text-zinc-400">
+          <SchoolLogo prominent />
+          <p className="text-center text-sm text-zinc-400">I.E.I. N° 32857 — Huacalle</p>
+          <h1 className="mt-1 text-center text-3xl font-semibold text-white">Huacalle-Predic</h1>
+          <p className="mt-2 text-center text-sm text-zinc-400">
             Acceso para docentes y administración del colegio.
           </p>
 
@@ -112,10 +114,6 @@ export default function LoginScreen({ onLoggedIn }) {
             </button>
           </form>
 
-          <div className="mt-6 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 text-xs text-zinc-500">
-            <p className="font-medium text-zinc-400">Acceso institucional</p>
-            <p className="mt-1">Utiliza la cuenta asignada por la administración del colegio.</p>
-          </div>
         </section>
       )}
     </main>
